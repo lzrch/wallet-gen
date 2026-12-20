@@ -440,5 +440,8 @@
   "ui.penyimpanan.localstorage": "localStorage (perangkat ini)",
   "ui.penyimpanan.memori.pendek": "sementara (memori)",
   "ui.statistikMain": "{menang} menang · {kalah} kalah · {menit} menit bermain",
-  "ui.sp": "SP"
+  "ui.sp": "SP",
+  "ui.ultimate": "Ultimate!",
+  "ui.dibatalkan": "CANCELLED!",
+  "ui.set.getar.tidakDidukung": "Getar HP (tidak didukung perangkat ini)"
 }

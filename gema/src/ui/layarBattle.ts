@@ -25,6 +25,7 @@ import { labelElemen, potret, svgElemen, warnaElemen } from './komponen';
 import { angka, buatPlat, gambarGaris, gambarResonansi, majukanGaris, perbaruiPlat, teksTelegraf, umumkan, type JenisAngka } from './battle/hud';
 import { modelDari, terapkanEvent, type ModelTampil } from './battle/model';
 import { barisSkill, infoUnit } from './info';
+import { RASA, buatPenilai, durasiSinematik, lebihTinggi, type Tingkat } from './battle/rasa';
 import { nav } from './nav';
 
 type Mode =
@@ -49,6 +50,8 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
   const plat = new Map<string, HTMLElement>();
   const catatan: string[] = [];
   let selisihPaksa = 0;
+  /** Battle Feel: tingkat intensitas tiap event (design/gdd/battle-feel.md). */
+  const penilai = buatPenilai();
 
   // ---------------------------------------------------------------- kerangka DOM
   const garis = h('div', { class: 'garis', role: 'list' });
@@ -60,8 +63,10 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
   const lapisAngka = h('div', { class: 'lapis-angka', 'aria-hidden': 'true' });
   const pengumuman = h('div', { class: 'pengumuman', role: 'status', 'aria-live': 'polite' });
   const keterangan = h('div', { class: 'keterangan', 'aria-live': 'polite' });
+  const vinyet = h('div', { class: 'vinyet', 'aria-hidden': 'true' });
+  const lapisJudul = h('div', { class: 'lapis-judul', 'aria-hidden': 'true' });
   const resoMini = h('div', { class: 'reso-mini', role: 'button', tabindex: '0', 'aria-label': t('ui.tabelResonansi'), 'data-fokus': '' });
-  const arena = h('div', { class: 'arena' }, panggungSlot, lapisPlat, lapisAngka, pengumuman, keterangan, resoMini, h('div', { class: 'arena-tombol' }, tombolKec, tombolAuto));
+  const arena = h('div', { class: 'arena' }, panggungSlot, vinyet, lapisPlat, lapisAngka, lapisJudul, pengumuman, keterangan, resoMini, h('div', { class: 'arena-tombol' }, tombolKec, tombolAuto));
   const panelKepala = h('div', { class: 'panel-kepala' });
   const panelIsi = h('div', { class: 'panel-isi' });
   const resoPanel = h('div', { class: 'reso-panel' });
@@ -106,10 +111,17 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
 
   function lewatiSisa() {
     percepat = true;
+    vinyet.classList.remove('aktif');
+    lapisJudul.replaceChildren();
     if (scene) {
       scene.lewati = true;
       scene.tuntaskan();
     }
+  }
+
+  /** Tab disembunyikan saat event diputar: selesaikan sisa tanpa animasi & suara. */
+  function saatTersembunyi() {
+    if (document.hidden && memutar) lewatiSisa();
   }
 
   // ---------------------------------------------------------------- label & posisi
@@ -192,18 +204,48 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
     return u ? namaGema(u.wujud) : '';
   };
 
-  function apung(id: string, teks: string, jenis: JenisAngka, urutan = 0) {
+  function apung(id: string, teks: string, jenis: JenisAngka, urutan = 0, tingkat: Tingkat = 'ringan') {
     const pos = scene?.posisiCss(id);
     if (!pos) return;
-    angka(lapisAngka, pos.x, pos.atas, teks, jenis, kec(), urutan);
+    angka(lapisAngka, pos.x, pos.atas, teks, jenis, kec(), urutan, tingkat);
   }
 
   function bunyi(x: Sfx) {
     if (!percepat) suara.main(x);
   }
 
-  function getar(ms: number) {
-    if (peng().getar && !percepat && 'vibrate' in navigator) navigator.vibrate?.(ms);
+  function getar(pola: number[]) {
+    if (peng().getar && !percepat && 'vibrate' in navigator) navigator.vibrate?.(pola);
+  }
+
+  /** Momen sinematik: judul besar + vinyet + stinger, kamera diurus ArenaScene. */
+  async function momen(target: string | null, elemen: ElemenId[], judul: string, sub?: string) {
+    const sc = scene;
+    if (!sc || percepat || sc.lewati) return;
+    const ms = durasiSinematik(kec());
+    const j = h('div', { class: 'judul-sinematik' }, judul, sub ? h('small', {}, sub) : null);
+    j.style.setProperty('--durasi', `${Math.round(ms * 1.15)}ms`);
+    if (elemen[0]) j.style.setProperty('--warna', warnaElemen(elemen[0]));
+    j.addEventListener('animationend', () => j.remove());
+    lapisJudul.replaceChildren(j);
+    vinyet.classList.add('aktif');
+    suara.stinger(ms);
+    await sc.sinematik(target, elemen, ms);
+    vinyet.classList.remove('aktif');
+  }
+
+  const KUAT: Record<Tingkat, number> = { ringan: 0.2, sedang: 0.5, berat: 0.85, sinematik: 1 };
+
+  /** Angka, bunyi, dan getar satu pukulan (tanpa animasi tubuh). */
+  function tampilDamage(ev: Extract<BattleEvent, { t: 'damage' }>, tg: Tingkat, urutan: number) {
+    const jenis: JenisAngka = ev.efektivitas === 'unggul' ? 'unggul' : ev.efektivitas === 'kalah' ? 'kalah' : ev.jenis === 'status' ? 'buruk' : 'damage';
+    const label = ev.efektivitas !== 'netral' ? ` ${t(`efektif.${ev.efektivitas}`)}` : '';
+    apung(ev.target, `${ev.jumlah}${label}`, jenis, urutan, tg);
+    if (!percepat) {
+      suara.elemen(ev.elemen, KUAT[tg]);
+      if (ev.efektivitas === 'kalah') suara.main('ditahan');
+    }
+    if (model.get(ev.target)?.tim === 'pemain' && (tg === 'berat' || tg === 'sinematik')) getar(RASA.getar.berat);
   }
 
   // ---------------------------------------------------------------- pemutar event
@@ -216,27 +258,55 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
     scene.kurangiEfek = peng().kurangiEfek;
     lapisAngka.style.setProperty('--kec', String(kec()));
     let urutanAngka = new Map<string, number>();
-    for (const ev of events) {
-      if (!hidup) return;
-      scene.kecepatan = kec();
-      selisihPaksa = ev.t === 'paksa' ? Math.max(0, (model.get(ev.unit)?.hp ?? ev.hp) - ev.hp) : 0;
-      const berubah = terapkanEvent(model, ev);
-      for (const id of berubah) segarkanPlat(id);
-      await putarSatu(ev, urutanAngka);
-      if (ev.t === 'giliran') urutanAngka = new Map();
-    }
-    scene.lewati = false;
-    memutar = false;
-    percepat = false;
-  }
-
-  async function putarSatu(ev: BattleEvent, urutanAngka: Map<string, number>) {
-    const sc = scene!;
+    const tingkat = penilai.nilai(events, (id) => model.get(id)?.hpMaks ?? 0);
     const ke = (id: string) => {
       const n = urutanAngka.get(id) ?? 0;
       urutanAngka.set(id, n + 1);
       return n;
     };
+    for (let i = 0; i < events.length; i++) {
+      if (!hidup) return;
+      const ev = events[i]!;
+      scene.kecepatan = kec();
+      // Serangan banyak target: pukulan berurutan dari satu sumber ke target berbeda diputar bersamaan.
+      if (ev.t === 'damage' && ev.jenis === 'serangan') {
+        const grup = [i];
+        const target = new Set([ev.target]);
+        for (let j = i + 1; j < events.length; j++) {
+          const n = events[j]!;
+          if (n.t !== 'damage' || n.jenis !== 'serangan' || n.sumber !== ev.sumber || target.has(n.target)) break;
+          target.add(n.target);
+          grup.push(j);
+        }
+        if (grup.length > 1) {
+          let puncak: Tingkat = 'ringan';
+          const kena: Promise<void>[] = [];
+          for (const g of grup) {
+            const d = events[g] as Extract<BattleEvent, { t: 'damage' }>;
+            for (const id of terapkanEvent(model, d)) segarkanPlat(id);
+            tampilDamage(d, tingkat[g]!, ke(d.target));
+            puncak = lebihTinggi(puncak, tingkat[g]!);
+            kena.push(scene.kena(d.target, d.elemen, d.efektivitas, tingkat[g]!, false));
+          }
+          await Promise.all([...kena, scene.benturan(puncak)]);
+          i = grup[grup.length - 1]!;
+          continue;
+        }
+      }
+      selisihPaksa = ev.t === 'paksa' ? Math.max(0, (model.get(ev.unit)?.hp ?? ev.hp) - ev.hp) : 0;
+      const berubah = terapkanEvent(model, ev);
+      for (const id of berubah) segarkanPlat(id);
+      await putarSatu(ev, ke, tingkat[i]!);
+      if (ev.t === 'giliran') urutanAngka = new Map();
+    }
+    vinyet.classList.remove('aktif');
+    scene.lewati = false;
+    memutar = false;
+    percepat = false;
+  }
+
+  async function putarSatu(ev: BattleEvent, ke: (id: string) => number, tg: Tingkat) {
+    const sc = scene!;
     switch (ev.t) {
       case 'putaran':
         tulis(t('log.putaran', { n: ev.putaran }));
@@ -251,11 +321,11 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
       }
       case 'skill': {
         const sk = skillData(k, ev.skill);
-        const warna = sk.elemen ? warnaElemen(sk.elemen) : null;
         tulis(t('log.skill', { unit: nama(ev.unit), skill: namaSkill(ev.skill) }));
         umumkan(pengumuman, h('span', {}, svgElemen(sk.elemen, 16), ' ', namaSkill(ev.skill)), `tim-${model.get(ev.unit)?.tim ?? 'pemain'}${sk.pamungkas ? ' pamungkas' : ''}`, 900 / kec());
-        if (sk.jenis === 'serang' || sk.jenis === 'sela') await sc.serang(ev.unit, ev.target[0] ?? null, warna);
-        else await sc.bantu(ev.unit, warna);
+        if (tg === 'sinematik') await momen(ev.target[0] ?? ev.unit, sk.elemen ? [sk.elemen] : [], namaSkill(ev.skill), t('ui.ultimate'));
+        if (sk.jenis === 'serang' || sk.jenis === 'sela') await sc.serang(ev.unit, ev.target[0] ?? null, sk.elemen);
+        else await sc.bantu(ev.unit, sk.elemen);
         return;
       }
       case 'item':
@@ -267,7 +337,7 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
         tulis(t('log.semangati', { target: nama(ev.target) }));
         apung(ev.target, t('ui.f.sm', { n: ev.jumlah }), 'info', ke(ev.target));
         bunyi('heal');
-        await sc.bantu(ev.target, '#ffd23f');
+        await sc.bantu(ev.target, 'petir');
         return;
       case 'paksa':
         tulis(t('log.paksa', { unit: nama(ev.unit) }));
@@ -278,15 +348,10 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
         apung(ev.target, t('ui.f.meleset'), 'info', ke(ev.target));
         await sc.meleset(ev.target);
         return;
-      case 'damage': {
-        const jenis: JenisAngka = ev.efektivitas === 'unggul' ? 'unggul' : ev.efektivitas === 'kalah' ? 'kalah' : ev.jenis === 'status' ? 'buruk' : 'damage';
-        const label = ev.efektivitas !== 'netral' ? ` ${t(`efektif.${ev.efektivitas}`)}` : '';
-        apung(ev.target, `${ev.jumlah}${label}`, jenis, ke(ev.target));
-        bunyi(ev.efektivitas === 'unggul' ? 'unggul' : ev.efektivitas === 'kalah' ? 'ditahan' : 'pukul');
-        if (model.get(ev.target)?.tim === 'pemain' && ev.efektivitas === 'unggul') getar(40);
-        await sc.kena(ev.target, ev.elemen ? warnaElemen(ev.elemen) : null, ev.efektivitas);
+      case 'damage':
+        tampilDamage(ev, tg, ke(ev.target));
+        await sc.kena(ev.target, ev.elemen, ev.efektivitas, tg);
         return;
-      }
       case 'kebal':
         if (!ev.aktif) tulis(t('log.kebal', { target: nama(ev.target) }));
         apung(ev.target, t('ui.f.kebal'), ev.aktif ? 'heal' : 'info', ke(ev.target));
@@ -339,6 +404,14 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
         const r = k.resonansi.find((x) => x.id === ev.id);
         const warna = (r?.pasangan ?? []).filter((e) => e !== '*').map((e) => warnaElemen(e as ElemenId));
         tulis(t('log.resonansi', { nama: t(`resonansi.${ev.id}`) }));
+        getar(RASA.getar.resonansi);
+        if (tg === 'sinematik') {
+          const elemen = (r?.pasangan ?? []).filter((e) => e !== '*') as ElemenId[];
+          umumkan(pengumuman, h('small', {}, t(`resonansi.${ev.id}.desk`)), 'resonansi', 1500 / kec());
+          bunyi('resonansi');
+          await momen(ev.target, elemen, t(`resonansi.${ev.id}`), t('ui.tabelResonansi'));
+          return;
+        }
         umumkan(pengumuman, h('span', {}, h('small', {}, t('ui.tabelResonansi')), h('strong', {}, t(`resonansi.${ev.id}`)), h('small', {}, t(`resonansi.${ev.id}.desk`))), 'resonansi', 1500 / kec());
         bunyi('resonansi');
         await sc.resonansi(ev.target, warna);
@@ -367,9 +440,10 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
         return;
       case 'pecah':
         tulis(t('log.pecah', { target: nama(ev.target) }));
-        umumkan(pengumuman, t('status.pecah') + '!', 'pecah', 1100 / kec());
         bunyi('pecah');
-        getar(60);
+        getar(RASA.getar.pecah);
+        if (tg === 'sinematik') await momen(ev.target, [], `${t('status.pecah').toUpperCase()}!`);
+        else umumkan(pengumuman, t('status.pecah') + '!', 'pecah', 1100 / kec());
         await sc.pecah(ev.target);
         return;
       case 'lewatGiliran':
@@ -383,19 +457,26 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
         umumkan(pengumuman, u ? teksTelegraf(u, model) : namaSkill(ev.skill), 'bahaya', 1600 / kec());
         sc.telegraf(ev.unit, true);
         bunyi('telegraf');
+        void sc.benturan(tg);
         await sc.tunggu(500);
         return;
       }
       case 'batal':
         tulis(t('log.batal', { unit: nama(ev.unit), skill: namaSkill(ev.skill) }));
-        umumkan(pengumuman, t('log.batal', { unit: nama(ev.unit), skill: namaSkill(ev.skill) }), 'tim-pemain', 1200 / kec());
         sc.telegraf(ev.unit, false);
+        if (tg === 'sinematik') {
+          await momen(ev.unit, [], t('ui.dibatalkan'), namaSkill(ev.skill));
+          return;
+        }
+        umumkan(pengumuman, t('log.batal', { unit: nama(ev.unit), skill: namaSkill(ev.skill) }), 'tim-pemain', 1200 / kec());
         await sc.tunggu(300);
         return;
       case 'pingsan':
         tulis(t('log.pingsan', { unit: nama(ev.unit) }));
         bunyi('pingsan');
+        getar(RASA.getar.ko);
         sc.telegraf(ev.unit, false);
+        if (tg === 'sinematik') await momen(ev.unit, [], t(model.get(ev.unit)?.tim === 'musuh' ? 'ui.menang' : 'ui.kalah'));
         await sc.pingsan(ev.unit);
         plat.get(ev.unit)!.hidden = true;
         return;
@@ -764,6 +845,7 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
     el,
     masuk() {
       aturTombolAtas();
+      document.addEventListener('visibilitychange', saatTersembunyi);
       app.panggung.pasang(panggungSlot);
       const sc = app.panggung.arena();
       scene = sc;
@@ -774,6 +856,7 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
         await sc.siap();
         if (!hidup) return;
         sc.onTata = () => tataPlat();
+        sc.ukurUlangFps();
         sc.onKetuk = (id) => ketukUnit(id);
         // Mulai dari state sebelum event pembuka diputar.
         const sebelum = awal.length ? stateSebelum(s) : s;
@@ -794,6 +877,7 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
     },
     keluar() {
       hidup = false;
+      document.removeEventListener('visibilitychange', saatTersembunyi);
       clearTimeout(timerAuto);
       if (scene) {
         scene.onKetuk = null;

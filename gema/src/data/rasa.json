@@ -1,0 +1,27 @@
+{
+  "batasSedang": 0.15,
+  "batasBerat": 0.35,
+  "durasi": { "ringan": 260, "sedang": 380, "berat": 520 },
+  "durasiMin": 40,
+  "hitstop": { "ringan": 0, "sedang": 0, "berat": 70, "sinematik": 160 },
+  "sinematik": { "dasar": 1100, "pangkas": 0.6, "zoom": 1.12, "zoomLembut": 1.05 },
+  "partikel": { "ringan": 6, "sedang": 10, "berat": 16, "sinematik": 32 },
+  "partikelMaks": 60,
+  "kamera": {
+    "ringan": { "getar": 0, "ms": 0 },
+    "sedang": { "getar": 0.003, "ms": 120 },
+    "berat": { "getar": 0.007, "ms": 160 },
+    "sinematik": { "getar": 0.012, "ms": 220 }
+  },
+  "elemen": {
+    "netral": 1.0, "api": 1.3, "air": 1.0, "angin": 1.0, "tanah": 0.8,
+    "petir": 1.1, "rimba": 1.0, "cahaya": 1.1, "bayang": 0.9
+  },
+  "getar": {
+    "berat": [25],
+    "resonansi": [20, 40, 30],
+    "pecah": [40, 30, 60],
+    "ko": [80]
+  },
+  "fpsRendah": { "ambangMs": 50, "jendelaMs": 2000 }
+}

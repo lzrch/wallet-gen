@@ -134,5 +134,24 @@ export function daftarkanTekstur(scene: Phaser.Scene): void {
   g.fillRect(4, 2, 1, 5);
   g.fillRect(4, 8, 1, 1);
   g.generateTexture('bahaya', 9, 11);
+  g.clear();
+  // Partikel khas elemen (putih; diwarnai lewat tint emitter). Lihat design/gdd/battle-feel.md.
+  const bentuk: Record<string, [number, number, [number, number, number, number][]]> = {
+    p_api: [3, 3, [[1, 0, 1, 3], [0, 1, 3, 1]]],
+    p_air: [2, 3, [[0, 1, 2, 2], [0, 0, 1, 1]]],
+    p_angin: [5, 1, [[0, 0, 5, 1]]],
+    p_tanah: [3, 3, [[0, 0, 3, 3]]],
+    p_petir: [3, 4, [[0, 0, 2, 1], [1, 1, 1, 1], [1, 2, 2, 1], [2, 3, 1, 1]]],
+    p_rimba: [3, 2, [[1, 0, 2, 1], [0, 1, 2, 1]]],
+    p_cahaya: [3, 3, [[1, 0, 1, 3], [0, 1, 3, 1]]],
+    p_bayang: [4, 4, [[1, 0, 2, 4], [0, 1, 4, 2]]],
+    p_netral: [2, 2, [[0, 0, 2, 2]]],
+  };
+  for (const [kunci, [w, h, kotak]] of Object.entries(bentuk)) {
+    g.fillStyle(0xffffff);
+    for (const [x, y, kw, kh] of kotak) g.fillRect(x, y, kw, kh);
+    g.generateTexture(kunci, w, h);
+    g.clear();
+  }
   g.destroy();
 }

@@ -1,6 +1,7 @@
 # Battle Feel
 
-> **Status**: In Design
+> **Status**: Implemented (diuji otomatis; belum dicoba di HP fisik)
+> **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-12-20 — dilewati di mode Lean
 > **Author**: pemilik proyek + Claude (skill design-system)
 > **Last Updated**: 2026-12-20
 > **Last Verified**: 2026-12-20
@@ -8,7 +9,7 @@
 
 ## Summary
 
-[To be designed]
+Battle Feel mengubah setiap event battle menjadi umpan balik yang terbaca sekali lihat: pukulan ringan yang renyah sampai momen sinematik (zoom, hit-stop, kilat warna elemen, judul besar, stinger) untuk Resonance, Break, Ultimate bos, dan KO terakhir. Setiap elemen punya partikel, gerak, dan suara sendiri. Sistem ini hanya membaca event, menghormati kecepatan 1/2/4×, lewati, kurangi efek, dan getar HP, dan ada supaya aturan battle yang dalam terasa memuaskan tanpa memperlambat sesi singkat.
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Mesin battle (event), ArenaScene, Audio, Pengaturan`
 > Category: Gameplay (inferred dari docs/GDD.md — belum ada systems index)
@@ -193,28 +194,123 @@ Saat kurangi efek: semua getar 0 dan tanpa kilat.
 
 ## Dependencies
 
-[To be designed]
+| Sistem | Arah | Jenis | Antarmuka |
+| --- | --- | --- | --- |
+| Mesin battle | upstream | keras | `BattleEvent[]` dari `terapkan()` / `mulaiBattle()`; `hpMaks` target dari state untuk `tingkat_damage` |
+| ArenaScene (Phaser) | downstream (eksekutor) | keras | resep: tween, partikel, kamera, hit-stop, judul besar |
+| Pengaturan | upstream | keras | kecepatan, lewati, kurangi efek, getar, 30 fps |
+| Model tampilan / HUD | downstream | keras | titik benturan → bar HP, SP, chip status, angka melayang |
+| Audio | downstream | lunak | SFX per elemen + stinger; tanpa audio visual tetap lengkap |
+| Data elemen (`elemen.json`) | upstream | lunak | warna dan bentuk per elemen; parameter resep per elemen |
+| Controller battle | dua arah | keras | mulai putar / lewati sisa ↔ sinyal selesai |
+
+Semua kontrak **provisional**: belum ada GDD terpisah untuk sistem-sistem ini; kontrak diambil dari kode dan `docs/GDD.md`. GDD mereka nanti harus mencantumkan "dipakai oleh Battle Feel".
 
 ## Visual/Audio Requirements
 
-[To be designed]
+> Tidak ada art bible (`design/art/art-bible.md`) — arah diambil dari pilar #4 dan bagian "Arah visual dan audio" di `docs/GDD.md`: Nusantara-punk, hangat seperti pasar malam, pixel art tajam tanpa anti-alias.
+
+**Identitas elemen**
+
+| Elemen | Partikel | Gerak | Warna | f_elemen | SFX |
+| --- | --- | --- | --- | --- | --- |
+| Fire | bara kecil bulat | menyembur kerucut lalu naik seperti asap | oranye → merah | 1,3 | desis "fwoosh" + dentum rendah |
+| Water | tetes | memercik melengkung, jatuh (gravitasi) | biru muda → putih | 1,0 | percik (noise tinggi) + blip |
+| Wind | garis tipis | menyapu mendatar sambil berputar | hijau mint | 1,0 | sapuan naik-turun |
+| Earth | bongkah persegi | terlempar lalu jatuh berat, debu | cokelat tanah | 0,8 | dentum berat |
+| Thunder | serpih zig-zag | menyambar dari atas, percik cepat | kuning listrik | 1,1 | kretek (square + noise) |
+| Nature | daun | melayang berputar pelan | hijau daun | 1,0 | gemeresik + petik |
+| Light | bintang kecil | memancar radial | putih-kuning | 1,1 | denting tinggi |
+| Shadow | gumpal asap | mengembang pelan, memudar | ungu gelap | 0,9 | sapuan rendah terbalik |
+| Netral | percik persegi | menyebar | putih hangat | 1,0 | pukul biasa |
+
+**Event → umpan balik**
+
+| Event | Visual | Audio |
+| --- | --- | --- |
+| Serangan (pelaku) | ancang-ancang mundur, menerjang ke target, partikel elemen di titik benturan | SFX elemen |
+| Damage (target) | kedip putih, squash, terdorong; angka melayang | pukul / unggul / ditahan |
+| Miss | target menghindar ke samping, teks "Miss" | desis pendek |
+| Heal / buff | kilau naik dari bawah, angka hijau | heal |
+| Status baru | ikon status meletup di atas plat | — |
+| Surge | kilau mint melingkar + lompatan kecil | gelombang |
+| Stagger | goyang kiri-kanan, tanda pusing | ditahan |
+| Cracks pecah satu | serpih putih kecil | retak |
+| Break | sinematik: retakan putih meledak, judul "BREAK!" | pecah + stinger |
+| Resonance | sinematik: dua warna elemen berputar, judul nama Resonance | resonansi + stinger |
+| Telegraf Ultimate | aura merah berdenyut di bos, tanda bahaya | telegraf |
+| Ultimate dijalankan | sinematik: layar gelap sesaat, kilat warna elemen | stinger berat |
+| Interrupt membatalkan | sinematik: bos tersentak, judul "BATAL!"/"CANCELLED!" | batal + stinger |
+| Pingsan | jatuh miring memudar | pingsan |
+| KO terakhir | sinematik: slow-motion, zoom, judul "MENANG!"/"KALAH" | menang / kalah |
+
+**Batasan gaya:** partikel berupa piksel persegi atau bentuk ≤ 4×4 piksel internal, warna penuh tanpa transparansi setengah (kecuali memudar), garis tepi gelap untuk judul besar, tidak ada blur pada sprite.
+
+> 📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:battle-feel` to produce per-asset visual descriptions, dimensions, and generation prompts from this section.
 
 ## Game Feel
 
-[To be designed]
+- **Antisipasi → benturan → lanjutan:** pelaku mundur 2 piksel (60 ms/v) sebelum menerjang; benturan memakai hit-stop sesuai tingkat; target terdorong lalu kembali dengan ease-out.
+- **Respons input:** ketukan tombol perintah berbunyi dan berubah tampilan dalam 1 frame; gerak pertama pelaku dimulai ≤ 100 ms setelah perintah.
+- **Lewati terasa instan:** ketuk arena / Enter menyelesaikan sisa animasi dalam ≤ 1 frame.
+- **Bobot:** pukulan berat terasa lebih berat lewat hit-stop + getar kamera + angka lebih besar, bukan lewat animasi lebih lama.
+- **Ritme:** aksi biasa ≤ 1,4 s di 1×; battle 4–6 round tetap selesai dalam 2–3 menit di 1× dan < 1 menit di 4× dengan auto-battle.
+- **Bernapas:** Gema yang menunggu tetap bergerak naik-turun pelan (sudah ada), berhenti saat hit-stop.
 
 ## UI Requirements
 
-[To be designed]
+- **Angka melayang** (DOM di atas kanvas): ukuran ringan 1,0× · sedang 1,2× · berat 1,5× · sinematik 1,8× dari ukuran dasar; warna oranye-kuning (unggul), abu (Resisted), putih (netral), hijau (heal); muncul dengan letupan skala lalu memantul naik.
+- **Judul sinematik:** teks besar di tengah arena, huruf tebal bergaris tepi gelap, warna elemen; menghentak (skala 1,6 → 1,0) lalu memudar; tetap muncul saat kurangi efek; ditulis lewat `id.json`.
+- **Pengaturan:** opsi Getar HP menampilkan "tidak didukung perangkat ini" bila `navigator.vibrate` tidak ada.
+- Tidak ada layar baru.
+
+> **📌 UX Flag — Battle Feel**: This system has UI requirements. In Phase 4 (Pre-Production), run `/ux-design` to create a UX spec for each screen or HUD element this system contributes to **before** writing epics. Stories that reference UI should cite `design/ux/[screen].md`, not the GDD directly.
 
 ## Cross-References
 
-[To be designed]
+| Dokumen | Bagian | Yang dirujuk |
+| --- | --- | --- |
+| `docs/GDD.md` | Sistem battle → Kenyamanan | kecepatan 1/2/4×, skip animasi |
+| `docs/GDD.md` | UI/UX → Aksesibilitas | mode kurangi efek, 30 fps, getar HP |
+| `docs/GDD.md` | Arah visual dan audio | Nusantara-punk, efek Hollow, stinger Resonance |
+| `docs/keputusan.md` | Bahasa | nama istilah di judul sinematik (Resonance, Break) |
+
+Belum ada GDD sistem lain di `design/gdd/` yang bisa dirujuk.
 
 ## Acceptance Criteria
 
-[To be designed]
+Otomatis (unit test pada modul resep murni):
+
+1. **GIVEN** target HP maks 200, **WHEN** damage netral 29, **THEN** tingkat = ringan; 30 → sedang; 69 → sedang; 70 → berat.
+2. **GIVEN** damage unggul 10 ke HP maks 200, **WHEN** tingkat dihitung, **THEN** sedang (minimal sedang).
+3. **GIVEN** damage Resisted 150 ke HP maks 200, **WHEN** tingkat dihitung, **THEN** sedang (maksimal sedang).
+4. **GIVEN** damage 0 atau hpMaks 0, **WHEN** tingkat dihitung, **THEN** ringan untuk 0 damage, berat untuk hpMaks 0, tanpa NaN.
+5. **GIVEN** kecepatan 1/2/4, **WHEN** durasi berat dihitung, **THEN** 520/260/130 ms; ringan di 4× = 65 ms; tidak pernah < 40 ms.
+6. **GIVEN** kecepatan 1/2/4, **WHEN** hit-stop sinematik dihitung, **THEN** 160/113/80 ms; ringan dan sedang = 0.
+7. **GIVEN** kecepatan 1/2/4, **WHEN** durasi sinematik dihitung, **THEN** 1100/688/393 ms (±1).
+8. **GIVEN** pukulan berat Fire, mode 60 fps lalu 30 fps, **WHEN** partikel dihitung, **THEN** 21 lalu 10; tidak pernah > 60.
+9. **GIVEN** satu round dengan dua Resonance berbeda, **WHEN** resep disusun, **THEN** yang pertama sinematik, yang kedua berat.
+10. **GIVEN** Resonance jenis sama di round berbeda pada battle yang sama, **WHEN** muncul kedua kali, **THEN** berat.
+11. **GIVEN** Break dan Resonance di round yang sama, **WHEN** resep disusun, **THEN** Break tetap sinematik (tidak memakai anggaran) dan Resonance sinematik bila anggaran masih ada.
+12. **GIVEN** event `menang`/`kalah`, **WHEN** resep disusun, **THEN** KO terakhir sinematik.
+13. **GIVEN** kurangi efek aktif, **WHEN** resep sinematik disusun, **THEN** getar 0, kilat mati, zoom 1,05, judul tetap ada.
+14. **GIVEN** 40 auto-battle, **WHEN** semua event diputar ke penyusun resep, **THEN** tidak ada error dan setiap event mendapat tingkat.
+
+E2E / tangkapan layar:
+
+15. **GIVEN** battle berjalan di 4×, **WHEN** auto-battle sampai selesai, **THEN** layar hasil muncul ≤ 60 s dan tidak ada error halaman.
+16. **GIVEN** animasi sinematik sedang diputar, **WHEN** arena diketuk, **THEN** panel perintah muncul ≤ 200 ms dan zoom kamera kembali 1,0.
+17. **GIVEN** tab disembunyikan saat pemutaran, **WHEN** kembali, **THEN** HP di plat sama dengan state engine.
+
+Playtest (tidak otomatis): pukulan unggul terasa lebih kuat dari netral; momen sinematik tidak terasa berulang dalam satu battle.
+
+> `qa-lead` lens diterapkan: setiap aturan inti (1–12) dan setiap rumus punya kriteria; kriteria interaksi lintas sistem: 14, 16, 17.
 
 ## Open Questions
 
-[To be designed]
+| Pertanyaan | Pemilik | Target |
+| --- | --- | --- |
+| Perlu art bible sebelum sprite final? Partikel sekarang prosedural. | pemilik proyek | sebelum Fase 5 |
+| Stinger musik: disintesis Web Audio atau rekaman gamelan? | pemilik proyek | Fase 5 |
+| Suara dasar per keluarga Gema (GDD: di-pitch per wujud) belum ada. | Claude | Fase 3 |
+| Efek "cat menyebar" saat Gema Hollow dipulihkan menunggu fitur rekrut (Fase 2). | Claude | Fase 2 |

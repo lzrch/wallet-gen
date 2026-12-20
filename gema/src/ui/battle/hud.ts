@@ -75,12 +75,20 @@ export function perbaruiPlat(el: HTMLElement, u: UnitTampil): void {
 
 export type JenisAngka = 'damage' | 'unggul' | 'kalah' | 'heal' | 'info' | 'buruk' | 'besar';
 
-export function angka(lapisan: HTMLElement, x: number, y: number, teks: string, jenis: JenisAngka, kec: number, urutan = 0): void {
-  const el = h('div', { class: `angka angka-${jenis}` }, teks);
-  el.style.left = `${x}px`;
-  el.style.top = `${y - urutan * 16}px`;
+const SKALA_TINGKAT: Record<string, number> = { ringan: 1, sedang: 1.2, berat: 1.5, sinematik: 1.8 };
+
+export function angka(lapisan: HTMLElement, x: number, y: number, teks: string, jenis: JenisAngka, kec: number, urutan = 0, tingkat = 'ringan'): void {
+  // Label efektivitas ("Super effective") di baris kecil di bawah angka, supaya angka besar tetap muat.
+  const pisah = jenis === 'unggul' || jenis === 'kalah' ? /^(\S+) (.+)$/.exec(teks) : null;
+  const el = h('div', { class: `angka angka-${jenis} t-${tingkat}` }, ...(pisah ? [pisah[1]!, h('small', { class: 'angka-label' }, pisah[2]!)] : [teks]));
+  el.style.top = `${y - urutan * 18}px`;
   el.style.setProperty('--durasi', `${Math.round(1100 / kec)}ms`);
   lapisan.append(el);
+  // Jepit ke dalam arena: skala tingkat (sampai 1.8×) bisa mendorong teks keluar layar.
+  const skala = (SKALA_TINGKAT[tingkat] ?? 1) * 1.1; // 1.1 = puncak keyframe `naik`
+  const setengah = (el.offsetWidth * skala) / 2 + 4;
+  const lebar = lapisan.clientWidth || x * 2;
+  el.style.left = `${Math.min(Math.max(x, setengah), Math.max(setengah, lebar - setengah))}px`;
   el.addEventListener('animationend', () => el.remove());
   setTimeout(() => el.remove(), 2500);
 }

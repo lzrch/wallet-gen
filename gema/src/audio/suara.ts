@@ -88,7 +88,7 @@ class MesinSuara {
     this.nada(frek * 5.4, mulai, durasi * 0.2, { vol: vol * 0.12, bus });
   }
 
-  private desis(mulai: number, durasi: number, vol: number): void {
+  private desis(mulai: number, durasi: number, vol: number, frek = 1800, tipe: BiquadFilterType = 'bandpass'): void {
     const ctx = this.ctx;
     if (!ctx || !this.busEfek) return;
     const n = Math.floor(ctx.sampleRate * durasi);
@@ -100,8 +100,8 @@ class MesinSuara {
     const g = ctx.createGain();
     g.gain.value = vol;
     const f = ctx.createBiquadFilter();
-    f.type = 'bandpass';
-    f.frequency.value = 1800;
+    f.type = tipe;
+    f.frequency.value = frek;
     src.connect(f).connect(g).connect(this.busEfek);
     src.start(mulai);
   }
@@ -161,6 +161,73 @@ class MesinSuara {
       case 'kalah':
         [4, 3, 1, 0].forEach((i, n) => this.logam(PELOG[i]!, t + n * 0.2, 0.8, 0.16));
         break;
+    }
+  }
+
+  /**
+   * Bunyi khas elemen saat serangan mengenai (design/gdd/battle-feel.md, Visual/Audio).
+   * `kuat` 0..1 mengikuti tingkat intensitas.
+   */
+  elemen(elemen: string | null, kuat: number): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running' || this.volumeEfek <= 0) return;
+    const t = ctx.currentTime + 0.005;
+    const v = 0.6 + 0.6 * kuat;
+    switch (elemen) {
+      case 'api':
+        this.desis(t, 0.28, 0.35 * v, 900, 'lowpass');
+        this.nada(110, t, 0.22, { tipe: 'sawtooth', vol: 0.12 * v, turun: 0.5 });
+        break;
+      case 'air':
+        this.desis(t, 0.16, 0.3 * v, 3200, 'highpass');
+        this.nada(PELOG[4]! * 2, t + 0.04, 0.12, { tipe: 'sine', vol: 0.1 * v, turun: 1.6 });
+        break;
+      case 'angin':
+        this.desis(t, 0.3, 0.3 * v, 1400);
+        this.nada(300, t, 0.3, { tipe: 'triangle', vol: 0.05 * v, turun: 2.2 });
+        break;
+      case 'tanah':
+        this.nada(70, t, 0.3, { tipe: 'sine', vol: 0.4 * v, turun: 0.5 });
+        this.desis(t, 0.12, 0.25 * v, 500, 'lowpass');
+        break;
+      case 'petir':
+        this.nada(880, t, 0.08, { tipe: 'square', vol: 0.08 * v, turun: 0.3 });
+        this.desis(t, 0.18, 0.35 * v, 4200, 'highpass');
+        this.nada(440, t + 0.05, 0.08, { tipe: 'square', vol: 0.06 * v, turun: 0.4 });
+        break;
+      case 'rimba':
+        this.desis(t, 0.2, 0.18 * v, 2600);
+        this.nada(PELOG[2]! * 2, t + 0.03, 0.25, { tipe: 'triangle', vol: 0.1 * v });
+        break;
+      case 'cahaya':
+        this.logam(PELOG[6]! * 4, t, 0.5, 0.12 * v);
+        this.logam(PELOG[4]! * 4, t + 0.06, 0.4, 0.08 * v);
+        break;
+      case 'bayang':
+        this.nada(180, t, 0.35, { tipe: 'sawtooth', vol: 0.08 * v, turun: 0.6, detune: -20 });
+        this.desis(t, 0.35, 0.18 * v, 400, 'lowpass');
+        break;
+      default:
+        this.desis(t, 0.12, 0.35 * v);
+        this.nada(160, t, 0.12, { tipe: 'square', vol: 0.12 * v, turun: 0.5 });
+    }
+  }
+
+  /** Stinger momen sinematik: gong rendah + bonang naik cepat; musik diredam sebentar. */
+  stinger(ms: number): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime + 0.005;
+    if (this.volumeEfek > 0) {
+      this.logam(PELOG[0]! / 2, t, 1.4, 0.32);
+      [0, 2, 4, 6].forEach((i, n) => this.logam(PELOG[i]! * 2, t + n * 0.045, 0.45, 0.15));
+    }
+    const bus = this.busMusik;
+    if (bus) {
+      const asli = this.volumeMusik * 0.25;
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(asli * 0.3, t);
+      bus.gain.linearRampToValueAtTime(asli, t + Math.max(0.2, ms / 1000));
     }
   }
 

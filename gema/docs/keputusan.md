@@ -98,6 +98,22 @@ Nama yang kebetulan sama persis dengan jurus/item terkenal di game lain diganti 
 | Ikon PWA dibuat dari sprite Kancilo oleh `npm run icons` (encoder PNG sendiri) | Tanpa dependensi gambar. |
 | Mode Uji: tas berisi item uji tetap (`aturan.json → tasUji`) | Supaya Perintah Penjaga bisa dicoba sebelum ada ekonomi (Fase 3). |
 
+## Battle Feel (rasa battle)
+
+Desain lengkap ada di `design/gdd/battle-feel.md`. Semua angka yang bisa disetel ada di `src/data/rasa.json`, dan `npm run validate:data` memeriksanya.
+
+| Keputusan | Alasan |
+| --- | --- |
+| Empat tingkat intensitas: ringan, sedang, berat, sinematik. Tingkat damage dihitung dari porsi HP maks (ambang 0.15 dan 0.35) lalu naik satu tingkat kalau Super effective | Ambang diambil dari sebaran 300 battle simulasi: damage netral median 0.23, unggul median 0.37. Jadi pukulan biasa terasa ringan atau sedang, dan pukulan unggul sering terasa berat. |
+| Paling banyak 1 momen sinematik per putaran. Break, Ultimate, dan KO terakhir boleh melewati batas ini. Kalau satu aksi punya beberapa kandidat, urutannya: KO terakhir, lalu Cancel, lalu Break/Ultimate, lalu Resonance. Resonance yang sama di battle yang sama turun ke berat | Resonance dan Break terjadi sekitar 0.63 kali per putaran. Tanpa batas, setiap giliran berubah jadi film pendek. |
+| Hit-stop hanya untuk tingkat berat (70 ms) dan sinematik (160 ms), dibagi √kecepatan | Hit-stop di setiap pukulan terasa macet. |
+| Getar HP hanya untuk momen penting: pukulan berat ke tim pemain, Resonance, Break, KO. Mengikuti pengaturan "Getar HP", dan pengaturan itu memberi tahu kalau perangkat tidak mendukung getar | Getar di setiap pukulan cepat mengganggu dan menguras baterai. |
+| Partikel per elemen dari tekstur putih yang diwarnai. Jumlahnya dibatasi 60 dan dipotong setengah kalau FPS turun (frame > 50 ms selama 2 detik) | Ringan di HP murah, tanpa aset gambar baru. |
+| Serangan ke banyak target diputar bersamaan, dengan satu guncangan kamera di tingkat tertinggi | Tidak perlu menunggu tiga animasi berurutan. |
+| Tab disembunyikan saat animasi jalan: sisa animasi dilewati tanpa suara | Supaya tidak ada antrean animasi saat pemain kembali. |
+| Label efektivitas pindah ke baris kecil di bawah angka, dan angka dijepit di dalam arena | Angka berat (1.5×) dan sinematik (1.8×) sempat keluar dari layar HP. |
+| CD-GDD-ALIGN berstatus NOT ASSESSED | Mode review Lean, dan proyek ini belum punya pillar dokumen yang bisa dicek otomatis. Perlu dicek manual sebelum desain ini dianggap final. |
+
 ## Pengujian, build, dan rilis
 
 | Keputusan | Alasan |

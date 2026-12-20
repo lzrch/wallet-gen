@@ -1,3 +1,5 @@
-- Task: Designing battle-feel GDD
-- Current section: Overview, Detailed Design, Formulas, Edge Cases selesai; berikutnya Dependencies
+- Task: battle-feel diimplementasikan (src/ui/battle/rasa.ts, ArenaScene, layarBattle)
+- Current section: selesai; tersisa uji di HP fisik dan cek manual CD-GDD-ALIGN
 - File: design/gdd/battle-feel.md
+- Registry entitas: tidak ditulis (design/registry/entities.yaml belum ada; belum ada GDD lain yang memakai nilai ini)
+- Systems index: tidak diperbarui (design/gdd/systems-index.md belum ada; /map-systems tidak terpasang)

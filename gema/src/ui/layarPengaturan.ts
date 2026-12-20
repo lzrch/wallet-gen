@@ -78,7 +78,7 @@ export function layarPengaturan(app: App): Layar {
       centang(t('ui.set.fps30'), p.fps30, (b) => ubah({ fps30: b })),
       geser(t('ui.set.volumeMusik'), p.volumeMusik, 0, 1, 0.1, (n) => ubah({ volumeMusik: n }), (n) => `${Math.round(n * 100)}%`),
       geser(t('ui.set.volumeEfek'), p.volumeEfek, 0, 1, 0.1, (n) => ubah({ volumeEfek: n }), (n) => `${Math.round(n * 100)}%`),
-      centang(t('ui.set.getar'), p.getar, (b) => ubah({ getar: b })),
+      centang('vibrate' in navigator ? t('ui.set.getar') : t('ui.set.getar.tidakDidukung'), p.getar, (b) => ubah({ getar: b })),
       h('button', { type: 'button', class: 'bahaya', onclick: () => void reset() }, t('ui.set.reset')),
     );
   };

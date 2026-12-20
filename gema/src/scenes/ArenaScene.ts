@@ -4,7 +4,10 @@
  * dibagi kecepatan battle (1×/2×/4×) dan bisa dilewati sepenuhnya.
  */
 import * as Phaser from 'phaser';
-import type { Tim } from '../core/battle/types';
+import type { Efektivitas, Tim } from '../core/battle/types';
+import { konten } from '../core/konten';
+import type { ElemenId } from '../schemas';
+import { RASA, hitstop, jumlahPartikel, kamera, type Tingkat } from '../ui/battle/rasa';
 import { gambarLatar } from './latar';
 
 export interface UnitArena {
@@ -45,6 +48,10 @@ export class ArenaScene extends Phaser.Scene {
   private percik!: Phaser.GameObjects.Particles.ParticleEmitter;
   private kilauFx!: Phaser.GameObjects.Particles.ParticleEmitter;
   private layarKilat!: Phaser.GameObjects.Rectangle;
+  private fxElemen = new Map<string, Phaser.GameObjects.Particles.ParticleEmitter>();
+  /** Rata-rata waktu frame melewati ambang → partikel dipotong separuh. */
+  fpsRendah = false;
+  private jendelaFrame = { total: 0, n: 0 };
   private siapPromise: Promise<void>;
   private siapSelesai!: () => void;
   private sorot: string | null = null;
@@ -89,6 +96,22 @@ export class ArenaScene extends Phaser.Scene {
       alpha: { start: 1, end: 0 },
       angle: { min: 200, max: 340 },
     }).setDepth(6000);
+    this.fxElemen.clear();
+    const warna = (e: string) => parseInt((konten().elemen.get(e as ElemenId)?.warna ?? '#fff8ec').slice(1), 16);
+    const gaya: Record<string, Phaser.Types.GameObjects.Particles.ParticleEmitterConfig> = {
+      api: { speed: { min: 25, max: 70 }, angle: { min: 220, max: 320 }, gravityY: -40, lifespan: 500, scale: { start: 1, end: 0 } },
+      air: { speed: { min: 30, max: 80 }, angle: { min: 200, max: 340 }, gravityY: 220, lifespan: 520 },
+      angin: { speed: { min: 50, max: 100 }, angle: { min: 0, max: 360 }, rotate: { start: 0, end: 360 }, lifespan: 380 },
+      tanah: { speed: { min: 30, max: 70 }, angle: { min: 200, max: 340 }, gravityY: 300, lifespan: 600, scale: { start: 1, end: 0.6 } },
+      petir: { speed: { min: 70, max: 140 }, angle: { min: 0, max: 360 }, lifespan: 200 },
+      rimba: { speed: { min: 10, max: 40 }, angle: { min: 180, max: 360 }, gravityY: 25, rotate: { min: 0, max: 360 }, lifespan: 850, alpha: { start: 1, end: 0 } },
+      cahaya: { speed: { min: 30, max: 90 }, angle: { min: 0, max: 360 }, lifespan: 420, scale: { start: 1, end: 0 } },
+      bayang: { speed: { min: 6, max: 24 }, angle: { min: 0, max: 360 }, lifespan: 750, scale: { start: 1, end: 2.2 }, alpha: { start: 0.9, end: 0 } },
+      netral: { speed: { min: 20, max: 70 }, angle: { min: 0, max: 360 }, lifespan: 420, gravityY: 60, scale: { start: 1, end: 0 } },
+    };
+    for (const [el, cfg] of Object.entries(gaya)) {
+      this.fxElemen.set(el, this.add.particles(0, 0, `p_${el}`, { emitting: false, tint: el === 'netral' ? 0xfff8ec : warna(el), ...cfg }).setDepth(6000));
+    }
     this.layarKilat = this.add.rectangle(0, 0, 10, 10, 0xffffff, 1).setOrigin(0, 0).setAlpha(0).setDepth(7000);
     this.tata();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.tata, this);
@@ -99,6 +122,17 @@ export class ArenaScene extends Phaser.Scene {
       this.siapPromise = new Promise((r) => (this.siapSelesai = r));
     });
     this.siapSelesai();
+  }
+
+  override update(_t: number, delta: number): void {
+    const j = this.jendelaFrame;
+    j.total += delta;
+    j.n += 1;
+    if (j.total >= RASA.fpsRendah.jendelaMs) {
+      if (j.total / j.n > RASA.fpsRendah.ambangMs) this.fpsRendah = true;
+      j.total = 0;
+      j.n = 0;
+    }
   }
 
   // ------------------------------------------------------------------ tata letak
@@ -275,46 +309,117 @@ export class ArenaScene extends Phaser.Scene {
     return id ? this.aktor.get(id) : undefined;
   }
 
-  /** Penyerang maju ke arah target lalu kembali. */
-  async serang(pelaku: string, target: string | null, warna: string | null): Promise<void> {
+  /** Ledakan partikel khas elemen (jumlah mengikuti tingkat; lihat rasa.ts). */
+  private ledak(elemen: ElemenId | null, tingkat: Tingkat, x: number, y: number): void {
+    if (this.lewati) return;
+    const fx = this.fxElemen.get(elemen ?? 'netral') ?? this.fxElemen.get('netral');
+    fx?.explode(jumlahPartikel(tingkat, elemen, this.fpsRendah), x, y);
+  }
+
+  /** Jeda yang sudah diskalakan oleh pemanggil (hit-stop), tidak dibagi kecepatan lagi. */
+  private jedaMentah(ms: number): Promise<void> {
+    if (this.lewati || ms <= 0 || !this.sys.isActive()) return Promise.resolve();
+    return this.janji((selesai) => this.time.delayedCall(ms, selesai));
+  }
+
+  /** Penyerang: ancang-ancang mundur, menerjang ke arah target, lalu kembali. */
+  async serang(pelaku: string, target: string | null, elemen: ElemenId | null): Promise<void> {
     const a = this.cari(pelaku);
     if (!a) return;
     const t = this.cari(target);
     const arah = a.data.tim === 'pemain' ? 1 : -1;
     const dx = t ? Math.round((t.x - a.x) * 0.35) : 10 * arah;
     const dy = t ? Math.round((t.y - a.y) * 0.35) : 0;
-    if (warna && !this.lewati) {
-      this.kilauFx.setParticleTint(warnaAngka(warna));
-      this.kilauFx.explode(6, a.x, a.y - a.img.height / 2);
-    }
+    await this.tween({ targets: a.img, x: a.x - 2 * Math.sign(dx || arah), duration: this.d(60), ease: 'Quad.easeOut' });
+    this.ledak(elemen, 'ringan', a.x, a.y - a.img.height / 2);
     await this.tween({ targets: a.img, x: a.x + dx, y: a.y + dy, duration: this.d(150), ease: 'Quad.easeOut' });
     void this.tween({ targets: a.img, x: a.x, y: a.y, duration: this.d(220), ease: 'Quad.easeIn' });
   }
 
   /** Aura bantu (heal/buff) pada pelaku. */
-  async bantu(pelaku: string, warna: string | null): Promise<void> {
+  async bantu(pelaku: string, elemen: ElemenId | null): Promise<void> {
     const a = this.cari(pelaku);
     if (!a) return;
     if (!this.lewati) {
-      this.kilauFx.setParticleTint(warnaAngka(warna ?? '#fff4b8'));
+      this.kilauFx.setParticleTint(elemen ? warnaAngka(konten().elemen.get(elemen)?.warna ?? '#fff4b8') : 0xfff4b8);
       this.kilauFx.explode(10, a.x, a.y - 4);
     }
     await this.tween({ targets: a.img, y: a.y - 5, duration: this.d(140), yoyo: true, ease: 'Quad.easeOut' });
   }
 
-  /** Target terkena: berkedip putih, terdorong, percikan warna elemen. */
-  async kena(target: string, warna: string | null, efektivitas: 'unggul' | 'netral' | 'kalah'): Promise<void> {
+  /**
+   * Target terkena: kedip putih + squash, partikel elemen, hit-stop dan getar
+   * kamera sesuai tingkat, lalu terdorong. `kamera=false` dipakai saat banyak
+   * target kena bersamaan (getar & hit-stop dijalankan sekali oleh pemanggil).
+   */
+  async kena(target: string, elemen: ElemenId | null, efektivitas: Efektivitas, tingkat: Tingkat, efekKamera = true): Promise<void> {
     const a = this.cari(target);
     if (!a) return;
-    if (!this.lewati) {
+    if (!a.data.pingsan && !this.lewati) {
       a.img.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-      this.percik.setParticleTint(warnaAngka(warna ?? '#fff8ec'));
-      this.percik.explode(efektivitas === 'unggul' ? 18 : efektivitas === 'kalah' ? 5 : 10, a.x, a.y - a.img.height / 2);
-      if (efektivitas === 'unggul') this.goyang(0.006);
+      const kuat = tingkat === 'ringan' ? 0.06 : tingkat === 'sedang' ? 0.1 : 0.16;
+      a.img.setScale(1 + kuat, 1 - kuat);
     }
-    const dorong = a.data.tim === 'pemain' ? -4 : 4;
-    await this.tween({ targets: a.img, x: a.x + dorong, duration: this.d(70), yoyo: true, repeat: 1 });
+    this.ledak(elemen, tingkat, a.x, a.y - a.img.height / 2);
+    if (efektivitas === 'kalah') this.ledak(null, 'ringan', a.x, a.y - a.img.height / 2);
+    if (efekKamera) await this.benturan(tingkat);
+    a.img.setScale(1);
+    if (a.data.pingsan) {
+      a.img.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+      return;
+    }
+    const dorong = (a.data.tim === 'pemain' ? -1 : 1) * (tingkat === 'ringan' ? 3 : tingkat === 'sedang' ? 5 : 8);
+    await this.tween({ targets: a.img, x: a.x + dorong, duration: this.d(70), yoyo: true, repeat: tingkat === 'ringan' ? 0 : 1, ease: 'Quad.easeOut' });
     a.img.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+  }
+
+  /** Getar kamera + hit-stop untuk satu benturan (tween dibekukan selama hit-stop). */
+  async benturan(tingkat: Tingkat): Promise<void> {
+    if (this.lewati) return;
+    const kam = kamera(tingkat, this.kecepatan, this.kurangiEfek);
+    if (kam.getar > 0) this.cameras.main.shake(kam.ms, kam.getar);
+    const hs = hitstop(tingkat, this.kecepatan);
+    if (hs <= 0) return;
+    this.tweens.timeScale = 0;
+    try {
+      await this.jedaMentah(hs);
+    } finally {
+      this.tweens.timeScale = 1;
+    }
+  }
+
+  /**
+   * Momen sinematik: zoom pelan ke target, kilat warna elemen, partikel tebal.
+   * Judul besar, vinyet, dan stinger diurus lapisan UI. `ms` dari durasiSinematik().
+   */
+  async sinematik(target: string | null, elemen: ElemenId[], ms: number): Promise<void> {
+    if (this.lewati) return;
+    const cam = this.cameras.main;
+    const a = this.cari(target);
+    const kam = kamera('sinematik', this.kecepatan, this.kurangiEfek);
+    const { width: w, height: h } = this.scale;
+    const x = a ? a.x : w / 2;
+    const y = a ? a.y - a.img.height / 2 : h / 2;
+    const masuk = Math.round(ms * 0.3);
+    cam.pan(x, y, masuk, 'Quad.easeOut');
+    cam.zoomTo(kam.zoom, masuk, 'Quad.easeOut');
+    for (const e of elemen.length ? elemen : [null]) this.ledak(e, 'sinematik', x, y);
+    const w0 = elemen[0] ? warnaAngka(konten().elemen.get(elemen[0])?.warna ?? '#ffffff') : 0xffffff;
+    if (kam.kilat) this.kilatMentah(w0, 0.55, Math.round(ms * 0.4));
+    await this.benturan('sinematik');
+    await this.jedaMentah(Math.round(ms * 0.45));
+    cam.pan(w / 2, h / 2, Math.round(ms * 0.25), 'Quad.easeIn');
+    cam.zoomTo(1, Math.round(ms * 0.25), 'Quad.easeIn');
+    await this.jedaMentah(Math.round(ms * 0.25));
+    this.pulihkanKamera();
+  }
+
+  private pulihkanKamera(): void {
+    const cam = this.cameras.main;
+    cam.resetFX();
+    cam.setZoom(1);
+    cam.centerOn(this.scale.width / 2, this.scale.height / 2);
+    this.tweens.timeScale = 1;
   }
 
   async meleset(target: string): Promise<void> {
@@ -429,9 +534,19 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   kilat(warna: number, alpha: number): void {
+    this.kilatMentah(warna, alpha, this.d(260));
+  }
+
+  private kilatMentah(warna: number, alpha: number, ms: number): void {
     if (this.kurangiEfek || this.lewati) return;
     this.layarKilat.setFillStyle(warna, 1).setAlpha(alpha);
-    this.tweens.add({ targets: this.layarKilat, alpha: 0, duration: this.d(260) });
+    this.tweens.add({ targets: this.layarKilat, alpha: 0, duration: ms });
+  }
+
+  /** Mulai ukur fps dari awal (dipanggil saat battle baru dimulai). */
+  ukurUlangFps(): void {
+    this.fpsRendah = false;
+    this.jendelaFrame = { total: 0, n: 0 };
   }
 
   /** Jeda pendek antarevent (mengikuti kecepatan). */
@@ -447,6 +562,8 @@ export class ArenaScene extends Phaser.Scene {
       this.tempatkan(a, false);
       a.img.setAlpha(a.data.pingsan || a.data.slot < 0 ? 0 : 1);
     }
+    this.layarKilat.setAlpha(0);
+    this.pulihkanKamera();
     this.lepasSemua();
   }
 }

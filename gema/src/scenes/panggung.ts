@@ -1,0 +1,138 @@
+/**
+ * Panggung Phaser: satu instance game yang canvas-nya dipindah ke layar yang
+ * butuh (judul atau arena battle). Phaser hanya menggambar & memutar animasi;
+ * semua aturan ada di src/core.
+ *
+ * Skala piksel: resolusi internal rendah, dan setiap piksel game selalu
+ * memakai jumlah piksel layar fisik yang bulat (Scale NONE + zoom = s / dpr).
+ */
+import * as Phaser from 'phaser';
+import { konten } from '../core/konten';
+import { kanvasSprite } from '../grafis/piksel';
+import { ArenaScene } from './ArenaScene';
+import { BootScene } from './BootScene';
+import { JudulScene } from './JudulScene';
+import { hitungUkuran, type UkuranPanggung } from './skala';
+
+export { hitungUkuran, type UkuranPanggung };
+
+export interface Panggung {
+  game: Phaser.Game;
+  wadah: HTMLDivElement;
+  pasang(induk: HTMLElement): void;
+  judul(): void;
+  arena(): ArenaScene;
+  ukuran(): UkuranPanggung;
+  siap: Promise<void>;
+}
+
+export function buatPanggung(opsi: { fps30: boolean }): Panggung {
+  const wadah = document.createElement('div');
+  wadah.id = 'panggung';
+  let ukuran = hitungUkuran(320, 180, 1);
+  let selesaiSiap!: () => void;
+  const siap = new Promise<void>((r) => (selesaiSiap = r));
+
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: wadah,
+    width: ukuran.w,
+    height: ukuran.h,
+    pixelArt: true,
+    backgroundColor: '#140c1c',
+    banner: false,
+    audio: { noAudio: true },
+    fps: opsi.fps30 ? { target: 30, limit: 30 } : { target: 60 },
+    scale: { mode: Phaser.Scale.NONE, zoom: ukuran.zoom, autoRound: false },
+    input: { activePointers: 2 },
+    scene: [BootScene, JudulScene, ArenaScene],
+    callbacks: {
+      postBoot: () => selesaiSiap(),
+    },
+  });
+
+  const sesuaikan = () => {
+    const r = wadah.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    const baru = hitungUkuran(r.width, r.height, window.devicePixelRatio || 1);
+    if (baru.w === ukuran.w && baru.h === ukuran.h && baru.zoom === ukuran.zoom) return;
+    ukuran = baru;
+    game.scale.resize(baru.w, baru.h);
+    game.scale.setZoom(baru.zoom);
+  };
+  const ro = new ResizeObserver(() => sesuaikan());
+  ro.observe(wadah);
+  // dpr berubah saat pindah layar / zoom browser.
+  const pantauDpr = () => {
+    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    mq.addEventListener('change', () => {
+      sesuaikan();
+      pantauDpr();
+    }, { once: true });
+  };
+  pantauDpr();
+
+  return {
+    game,
+    wadah,
+    siap,
+    pasang(induk) {
+      if (wadah.parentElement !== induk) induk.append(wadah);
+      requestAnimationFrame(sesuaikan);
+    },
+    judul() {
+      const sm = game.scene;
+      if (sm.isActive('Arena')) sm.stop('Arena');
+      if (!sm.isActive('Judul')) sm.start('Judul');
+    },
+    arena() {
+      const sm = game.scene;
+      if (sm.isActive('Judul')) sm.stop('Judul');
+      return sm.getScene('Arena') as ArenaScene;
+    },
+    ukuran: () => ukuran,
+  };
+}
+
+/** Daftarkan semua tekstur prosedural (dipanggil dari BootScene). */
+export function daftarkanTekstur(scene: Phaser.Scene): void {
+  const k = konten();
+  for (const w of k.wujud.values()) {
+    const warna = k.elemen.get(w.elemen[0]!)?.warna;
+    if (!scene.textures.exists(`gema_${w.id}`)) scene.textures.addCanvas(`gema_${w.id}`, kanvasSprite(w.id, { warnaElemen: warna }));
+    if (!scene.textures.exists(`gema_${w.id}_hampa`)) scene.textures.addCanvas(`gema_${w.id}_hampa`, kanvasSprite(w.id, { warnaElemen: warna, hampa: true }));
+  }
+  const g = scene.make.graphics({}, false);
+  // Titik partikel 2×2 & 4×4.
+  g.fillStyle(0xffffff);
+  g.fillRect(0, 0, 2, 2);
+  g.generateTexture('titik', 2, 2);
+  g.clear();
+  g.fillStyle(0xffffff);
+  g.fillRect(1, 0, 2, 4);
+  g.fillRect(0, 1, 4, 2);
+  g.generateTexture('kilau', 4, 4);
+  g.clear();
+  // Bayangan elips di bawah Gema.
+  g.fillStyle(0x000000, 0.35);
+  g.fillEllipse(12, 3, 24, 6);
+  g.generateTexture('bayangan', 24, 6);
+  g.clear();
+  // Penanda giliran (segitiga kecil).
+  g.fillStyle(0x1b1020);
+  g.fillTriangle(0, 0, 8, 0, 4, 5);
+  g.fillStyle(0xffd23f);
+  g.fillTriangle(1, 0, 7, 0, 4, 4);
+  g.generateTexture('penanda', 8, 5);
+  g.clear();
+  // Tanda bahaya telegraf.
+  g.fillStyle(0x1b1020);
+  g.fillRect(0, 0, 9, 11);
+  g.fillStyle(0xe8452c);
+  g.fillRect(1, 1, 7, 9);
+  g.fillStyle(0xfff8ec);
+  g.fillRect(4, 2, 1, 5);
+  g.fillRect(4, 8, 1, 1);
+  g.generateTexture('bahaya', 9, 11);
+  g.destroy();
+}

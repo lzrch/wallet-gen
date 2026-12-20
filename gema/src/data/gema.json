@@ -1,0 +1,78 @@
+{
+  "keluarga": [
+    { "id": "kancilo",  "asal": "mitos", "elemenUtama": "rimba" },
+    { "id": "lampito",  "asal": "kota",  "elemenUtama": "api" },
+    { "id": "pausi",    "asal": "alam",  "elemenUtama": "air" },
+    { "id": "kunangi",  "asal": "alam",  "elemenUtama": "cahaya" },
+    { "id": "kafano",   "asal": "mitos", "elemenUtama": "bayang" },
+    { "id": "bemoni",   "asal": "kota",  "elemenUtama": "petir" },
+    { "id": "gerobi",   "asal": "kota",  "elemenUtama": "api" }
+  ],
+  "wujud": [
+    {
+      "id": "kancilo", "keluarga": "kancilo", "tahap": "tunas", "elemen": ["rimba"], "peran": "penyerang",
+      "geser": { "kuat": -3, "cepat": 3 },
+      "skill": [
+        { "id": "cambuk_akar", "level": 1 }, { "id": "tunas_kilat", "level": 3 }, { "id": "langkah_kancil", "level": 5 },
+        { "id": "sari_bunga", "level": 6 }, { "id": "duri_semak", "level": 8 }, { "id": "spora_racun", "level": 10 }
+      ],
+      "khas": "langkah_kancil", "selera": ["makanan"]
+    },
+    {
+      "id": "lampito", "keluarga": "lampito", "tahap": "tunas", "elemen": ["api"], "peran": "penyerang",
+      "geser": { "kuat": 5, "tahan": -5 },
+      "skill": [
+        { "id": "percik", "level": 1 }, { "id": "sulut_kilat", "level": 3 }, { "id": "nyala_pasar", "level": 5 },
+        { "id": "api_unggun", "level": 6 }, { "id": "kulit_bara", "level": 8 }, { "id": "sembur_bara", "level": 10 }
+      ],
+      "khas": "nyala_pasar", "selera": ["mainan"]
+    },
+    {
+      "id": "pausi", "keluarga": "pausi", "tahap": "tunas", "elemen": ["air"], "peran": "pendukung",
+      "geser": { "kuat": 5, "fokus": -5 },
+      "skill": [
+        { "id": "cipratan", "level": 1 }, { "id": "embun_segar", "level": 3 }, { "id": "semburan_riang", "level": 5 },
+        { "id": "tembak_rintik", "level": 6 }, { "id": "pusaran_tameng", "level": 8 }, { "id": "gelombang_pasang", "level": 10 }
+      ],
+      "khas": "semburan_riang", "selera": ["lagu"]
+    },
+    {
+      "id": "kunangi", "keluarga": "kunangi", "tahap": "tunas", "elemen": ["cahaya"], "peran": "pendukung",
+      "geser": { "cepat": 5, "tahan": -5 },
+      "skill": [
+        { "id": "sinar", "level": 1 }, { "id": "kilau_kilas", "level": 3 }, { "id": "kilau_pemandu", "level": 5 },
+        { "id": "lentera_harapan", "level": 6 }, { "id": "cermin_cahaya", "level": 8 }, { "id": "pancar_terang", "level": 10 }
+      ],
+      "khas": "kilau_pemandu", "selera": ["lagu"]
+    },
+    {
+      "id": "kafano", "keluarga": "kafano", "tahap": "tunas", "elemen": ["bayang"], "peran": "pengacau",
+      "geser": { "fokus": 2, "kuat": -2 },
+      "skill": [
+        { "id": "cakar_gelap", "level": 1 }, { "id": "tikam_bayang", "level": 3 }, { "id": "bisik_kafan", "level": 5 },
+        { "id": "selubung_malam", "level": 6 }, { "id": "jebak_bayang", "level": 8 }, { "id": "kabut_kutuk", "level": 10 }
+      ],
+      "khas": "bisik_kafan", "selera": ["mainan"]
+    },
+    {
+      "id": "bemoni", "keluarga": "bemoni", "tahap": "tunas", "elemen": ["petir"], "peran": "penjaga",
+      "geser": { "kuat": 3, "fokus": -3 },
+      "skill": [
+        { "id": "setrum", "level": 1 }, { "id": "kilat_kilas", "level": 3 }, { "id": "klakson_bemo", "level": 5 },
+        { "id": "isi_daya", "level": 6 }, { "id": "medan_listrik", "level": 8 }, { "id": "sambaran", "level": 10 }
+      ],
+      "khas": "klakson_bemo", "selera": ["makanan"]
+    },
+    {
+      "id": "gerobak_hampa", "keluarga": "gerobi", "tahap": "remaja", "elemen": ["api"], "peran": "penjaga",
+      "geser": { "kuat": 5, "cepat": -5 },
+      "skill": [
+        { "id": "percik", "level": 1 }, { "id": "gilas_roda", "level": 1 }, { "id": "sulut_kilat", "level": 1 },
+        { "id": "kulit_bara", "level": 1 }, { "id": "sembur_bara", "level": 1 }
+      ],
+      "khas": "telan_kenangan", "selera": [],
+      "bos": { "hpKali": 3.2, "retakan": ["air", "tanah", "air"], "pamungkas": "telan_kenangan" },
+      "hanyaMusuh": true
+    }
+  ]
+}

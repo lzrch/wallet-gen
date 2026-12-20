@@ -1,0 +1,73 @@
+{
+  "skill": [
+    { "id": "percik", "elemen": "api", "jenis": "serang", "kuasa": 40, "sm": 2, "target": "musuh", "efek": [{ "tipe": "status", "status": "terbakar", "peluang": 0.1, "ke": "target" }] },
+    { "id": "sembur_bara", "elemen": "api", "jenis": "serang", "kuasa": 90, "sm": 5, "target": "musuh", "efek": [{ "tipe": "status", "status": "terbakar", "peluang": 0.3, "ke": "target" }] },
+    { "id": "sulut_kilat", "elemen": "api", "jenis": "sela", "kuasa": 30, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "kulit_bara", "elemen": "api", "jenis": "balas", "kuasa": 60, "sm": 3, "target": "diri", "efek": [], "efekBalas": [{ "tipe": "status", "status": "terbakar", "peluang": 1, "ke": "penyerang" }] },
+    { "id": "api_unggun", "elemen": "api", "jenis": "bantu", "kuasa": null, "sm": 4, "target": "tim", "efek": [{ "tipe": "mod", "stat": "kuat", "nilai": 0.2, "durasi": 3, "ke": "tim" }] },
+    { "id": "letusan_agung", "elemen": "api", "jenis": "serang", "kuasa": 140, "sm": 8, "target": "semua_musuh", "tahapMin": "agung", "efek": [] },
+
+    { "id": "cipratan", "elemen": "air", "jenis": "serang", "kuasa": 40, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "gelombang_pasang", "elemen": "air", "jenis": "serang", "kuasa": 85, "sm": 5, "target": "musuh", "efek": [{ "tipe": "mod", "stat": "cepat", "nilai": -0.2, "durasi": 3, "ke": "target" }] },
+    { "id": "tembak_rintik", "elemen": "air", "jenis": "sela", "kuasa": 30, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "pusaran_tameng", "elemen": "air", "jenis": "balas", "kuasa": 55, "sm": 3, "target": "diri", "efek": [{ "tipe": "kuda", "reduksi": 0.3 }], "efekBalas": [] },
+    { "id": "embun_segar", "elemen": "air", "jenis": "bantu", "kuasa": null, "sm": 4, "target": "teman", "efek": [{ "tipe": "heal", "persen": 0.3, "ke": "target" }] },
+    { "id": "banjir_bandang", "elemen": "air", "jenis": "serang", "kuasa": 140, "sm": 8, "target": "semua_musuh", "tahapMin": "agung", "efek": [] },
+
+    { "id": "tebas_bayu", "elemen": "angin", "jenis": "serang", "kuasa": 40, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "puting_beliung", "elemen": "angin", "jenis": "serang", "kuasa": 75, "sm": 5, "target": "semua_musuh", "efek": [] },
+    { "id": "sambar_kilas", "elemen": "angin", "jenis": "sela", "kuasa": 35, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "arus_berbalik", "elemen": "angin", "jenis": "balas", "kuasa": 50, "sm": 3, "target": "diri", "efek": [{ "tipe": "hapusBuruk", "jumlah": 1, "ke": "diri" }], "efekBalas": [] },
+    { "id": "angin_buritan", "elemen": "angin", "jenis": "bantu", "kuasa": null, "sm": 4, "target": "tim", "efek": [{ "tipe": "mod", "stat": "cepat", "nilai": 0.2, "durasi": 3, "ke": "tim" }] },
+    { "id": "badai_raya", "elemen": "angin", "jenis": "serang", "kuasa": 140, "sm": 8, "target": "semua_musuh", "tahapMin": "agung", "efek": [] },
+
+    { "id": "lempar_batu", "elemen": "tanah", "jenis": "serang", "kuasa": 45, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "gempa_kecil", "elemen": "tanah", "jenis": "serang", "kuasa": 80, "sm": 5, "target": "semua_musuh", "efek": [{ "tipe": "goyah", "peluang": 0.2, "ke": "target" }] },
+    { "id": "duri_bumi", "elemen": "tanah", "jenis": "sela", "kuasa": 30, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "benteng_batu", "elemen": "tanah", "jenis": "balas", "kuasa": 60, "sm": 3, "target": "diri", "efek": [{ "tipe": "mod", "stat": "tahan", "nilai": 0.3, "durasi": 0, "ke": "diri" }], "efekBalas": [] },
+    { "id": "perisai_tanah", "elemen": "tanah", "jenis": "bantu", "kuasa": null, "sm": 4, "target": "teman", "efek": [{ "tipe": "perisai", "persen": 0.25, "ke": "target" }] },
+    { "id": "longsor_agung", "elemen": "tanah", "jenis": "serang", "kuasa": 150, "sm": 8, "target": "musuh", "tahapMin": "agung", "efek": [] },
+
+    { "id": "setrum", "elemen": "petir", "jenis": "serang", "kuasa": 40, "sm": 2, "target": "musuh", "efek": [{ "tipe": "status", "status": "kejut", "peluang": 0.1, "ke": "target" }] },
+    { "id": "sambaran", "elemen": "petir", "jenis": "serang", "kuasa": 90, "sm": 5, "target": "musuh", "efek": [] },
+    { "id": "kilat_kilas", "elemen": "petir", "jenis": "sela", "kuasa": 35, "sm": 1, "target": "musuh", "efek": [] },
+    { "id": "medan_listrik", "elemen": "petir", "jenis": "balas", "kuasa": 55, "sm": 3, "target": "diri", "efek": [], "efekBalas": [{ "tipe": "status", "status": "kejut", "peluang": 0.3, "ke": "penyerang" }] },
+    { "id": "isi_daya", "elemen": "petir", "jenis": "bantu", "kuasa": null, "sm": 3, "target": "teman", "efek": [{ "tipe": "semangat", "jumlah": 3, "ke": "target" }] },
+    { "id": "halilintar_agung", "elemen": "petir", "jenis": "serang", "kuasa": 140, "sm": 8, "target": "semua_musuh", "tahapMin": "agung", "efek": [] },
+
+    { "id": "cambuk_akar", "elemen": "rimba", "jenis": "serang", "kuasa": 40, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "spora_racun", "elemen": "rimba", "jenis": "serang", "kuasa": 60, "sm": 4, "target": "musuh", "efek": [{ "tipe": "status", "status": "racun", "peluang": 1, "ke": "target" }] },
+    { "id": "tunas_kilat", "elemen": "rimba", "jenis": "sela", "kuasa": 30, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "duri_semak", "elemen": "rimba", "jenis": "balas", "kuasa": 55, "sm": 3, "target": "diri", "efek": [], "efekBalas": [{ "tipe": "status", "status": "racun", "peluang": 1, "ke": "penyerang" }] },
+    { "id": "sari_bunga", "elemen": "rimba", "jenis": "bantu", "kuasa": null, "sm": 5, "target": "tim", "efek": [{ "tipe": "heal", "persen": 0.15, "ke": "tim" }] },
+    { "id": "murka_hutan", "elemen": "rimba", "jenis": "serang", "kuasa": 135, "sm": 8, "target": "semua_musuh", "tahapMin": "agung", "efek": [{ "tipe": "heal", "persen": 0.1, "ke": "diri" }] },
+
+    { "id": "sinar", "elemen": "cahaya", "jenis": "serang", "kuasa": 40, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "pancar_terang", "elemen": "cahaya", "jenis": "serang", "kuasa": 85, "sm": 5, "target": "musuh", "efek": [{ "tipe": "mod", "stat": "akurasi", "nilai": -0.15, "durasi": 3, "ke": "target" }] },
+    { "id": "kilau_kilas", "elemen": "cahaya", "jenis": "sela", "kuasa": 30, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "cermin_cahaya", "elemen": "cahaya", "jenis": "balas", "kuasa": null, "sm": 4, "target": "diri", "efek": [], "efekBalas": [{ "tipe": "pantul", "persen": 0.5 }] },
+    { "id": "lentera_harapan", "elemen": "cahaya", "jenis": "bantu", "kuasa": null, "sm": 5, "target": "tim", "efek": [{ "tipe": "hapusBuruk", "jumlah": 99, "ke": "tim" }, { "tipe": "heal", "persen": 0.1, "ke": "tim" }] },
+    { "id": "fajar_agung", "elemen": "cahaya", "jenis": "serang", "kuasa": 140, "sm": 8, "target": "musuh", "tahapMin": "agung", "efek": [{ "tipe": "abaikanPerisai" }] },
+
+    { "id": "cakar_gelap", "elemen": "bayang", "jenis": "serang", "kuasa": 40, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "kabut_kutuk", "elemen": "bayang", "jenis": "serang", "kuasa": 60, "sm": 4, "target": "musuh", "efek": [{ "tipe": "mod", "stat": "kuat", "nilai": -0.2, "durasi": 3, "ke": "target" }] },
+    { "id": "tikam_bayang", "elemen": "bayang", "jenis": "sela", "kuasa": 35, "sm": 2, "target": "musuh", "efek": [] },
+    { "id": "jebak_bayang", "elemen": "bayang", "jenis": "balas", "kuasa": 55, "sm": 3, "target": "diri", "efek": [], "efekBalas": [{ "tipe": "curiBuff", "ke": "penyerang" }] },
+    { "id": "selubung_malam", "elemen": "bayang", "jenis": "bantu", "kuasa": null, "sm": 5, "target": "teman", "efek": [{ "tipe": "kebal", "ke": "target" }] },
+    { "id": "malam_abadi", "elemen": "bayang", "jenis": "serang", "kuasa": 140, "sm": 8, "target": "semua_musuh", "tahapMin": "agung", "efek": [] },
+
+    { "id": "seruduk", "elemen": null, "jenis": "serang", "kuasa": 30, "sm": 0, "target": "musuh", "umum": true, "efek": [{ "tipe": "semangat", "jumlah": 1, "ke": "diri" }] },
+    { "id": "bertahan", "elemen": null, "jenis": "bantu", "kuasa": null, "sm": 0, "target": "diri", "umum": true, "efek": [{ "tipe": "bertahan", "reduksi": 0.5 }] },
+    { "id": "panggil_teman", "elemen": null, "jenis": "bantu", "kuasa": null, "sm": 2, "target": "diri", "umum": true, "efek": [{ "tipe": "panggilTeman" }] },
+
+    { "id": "langkah_kancil", "elemen": "rimba", "jenis": "sela", "kuasa": 35, "sm": 2, "target": "musuh", "khas": true, "efek": [{ "tipe": "mod", "stat": "cepat", "nilai": 0.2, "durasi": 2, "ke": "diri" }] },
+    { "id": "nyala_pasar", "elemen": "api", "jenis": "serang", "kuasa": 75, "sm": 4, "target": "musuh", "khas": true, "efek": [{ "tipe": "status", "status": "terbakar", "peluang": 0.5, "ke": "target" }, { "tipe": "hpDiri", "persen": -0.05 }] },
+    { "id": "semburan_riang", "elemen": "air", "jenis": "bantu", "kuasa": null, "sm": 5, "target": "tim", "khas": true, "efek": [{ "tipe": "heal", "persen": 0.2, "ke": "tim" }, { "tipe": "mod", "stat": "tahan", "nilai": 0.1, "durasi": 2, "ke": "tim" }] },
+    { "id": "kilau_pemandu", "elemen": "cahaya", "jenis": "bantu", "kuasa": null, "sm": 3, "target": "teman", "khas": true, "efek": [{ "tipe": "mod", "stat": "kuat", "nilai": 0.15, "durasi": 3, "ke": "target" }, { "tipe": "hapusBuruk", "jumlah": 1, "ke": "target" }] },
+    { "id": "bisik_kafan", "elemen": "bayang", "jenis": "serang", "kuasa": 50, "sm": 3, "target": "musuh", "khas": true, "efek": [{ "tipe": "mod", "stat": "kuat", "nilai": -0.15, "durasi": 3, "ke": "target" }, { "tipe": "status", "status": "lambat", "peluang": 0.3, "ke": "target" }] },
+    { "id": "klakson_bemo", "elemen": "petir", "jenis": "sela", "kuasa": 40, "sm": 2, "target": "musuh", "khas": true, "efek": [{ "tipe": "status", "status": "kejut", "peluang": 0.3, "ke": "target" }] },
+
+    { "id": "telan_kenangan", "elemen": "api", "jenis": "serang", "kuasa": 95, "sm": 6, "target": "semua_musuh", "khas": true, "pamungkas": true, "efek": [{ "tipe": "status", "status": "terbakar", "peluang": 0.5, "ke": "target" }] },
+    { "id": "gilas_roda", "elemen": "api", "jenis": "serang", "kuasa": 70, "sm": 3, "target": "musuh", "khas": true, "efek": [{ "tipe": "goyah", "peluang": 0.5, "ke": "target" }] }
+  ]
+}

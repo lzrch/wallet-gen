@@ -1,0 +1,13 @@
+{
+  "elemen": [
+    { "id": "api",    "warna": "#ff6b35", "bentuk": "segitiga", "unggul": ["rimba", "angin"], "lemah": ["air", "tanah"] },
+    { "id": "air",    "warna": "#3aa7ff", "bentuk": "tetes",    "unggul": ["api", "tanah"],   "lemah": ["petir", "rimba"] },
+    { "id": "angin",  "warna": "#8fe3c8", "bentuk": "belah",    "unggul": ["rimba", "tanah"], "lemah": ["api", "petir"] },
+    { "id": "tanah",  "warna": "#b07a43", "bentuk": "kotak",    "unggul": ["petir", "api"],   "lemah": ["air", "angin"] },
+    { "id": "petir",  "warna": "#ffd23f", "bentuk": "kilat",    "unggul": ["air", "angin"],   "lemah": ["tanah", "rimba"] },
+    { "id": "rimba",  "warna": "#4cc25a", "bentuk": "daun",     "unggul": ["air", "petir"],   "lemah": ["api", "angin"] },
+    { "id": "cahaya", "warna": "#fff4b8", "bentuk": "bintang",  "unggul": ["bayang"],         "lemah": ["bayang"] },
+    { "id": "bayang", "warna": "#9b6bd6", "bentuk": "sabit",    "unggul": ["cahaya"],         "lemah": ["cahaya"] }
+  ],
+  "pengali": { "unggul": 1.5, "netral": 1.0, "kalah": 0.6 }
+}

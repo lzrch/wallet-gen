@@ -1,0 +1,68 @@
+{
+  "tahap": {
+    "tunas":   { "hpDasar": 40, "anggaran": 160, "levelUmum": 1,  "diskonSemangat": 1 },
+    "remaja":  { "hpDasar": 50, "anggaran": 200, "levelUmum": 12, "diskonSemangat": 1 },
+    "dewasa":  { "hpDasar": 60, "anggaran": 240, "levelUmum": 28, "diskonSemangat": 0 },
+    "agung":   { "hpDasar": 70, "anggaran": 280, "levelUmum": 45, "diskonSemangat": 0 },
+    "legenda": { "hpDasar": 80, "anggaran": 320, "levelUmum": 60, "diskonSemangat": 0 }
+  },
+  "peran": {
+    "penyerang": { "kuat": 35, "tahan": 20, "fokus": 15, "cepat": 30 },
+    "penjaga":   { "kuat": 20, "tahan": 40, "fokus": 20, "cepat": 20 },
+    "pendukung": { "kuat": 15, "tahan": 25, "fokus": 40, "cepat": 20 },
+    "pengacau":  { "kuat": 20, "tahan": 20, "fokus": 30, "cepat": 30 }
+  },
+  "battle": {
+    "semangatAwal": 0,
+    "semangatRegen": 3,
+    "semangatMaks": 10,
+    "seruduk": "seruduk",
+    "paksaHpPerPoin": 0.08,
+    "acakMin": 0.92,
+    "acakMaks": 1.08,
+    "goyahLangkah": 2,
+    "pecahPengali": 1.5,
+    "gerhanaPengali": 2,
+    "durasiDefault": 3,
+    "akurasiMin": 0.3,
+    "fokusDasar": 0.8,
+    "fokusPembagi": 240,
+    "fokusMaks": 1.6,
+    "resonansiKuasa": 40,
+    "kejutPeluang": 0.5,
+    "kacaTahan": 0.2,
+    "mekarHeal": 0.15,
+    "fotosintesisSemangat": 2,
+    "badaiPasirAkurasi": -0.2,
+    "semangatiJumlah": 2,
+    "terbakarHp": 0.08,
+    "terbakarKuat": -0.1,
+    "racunHp": 0.1,
+    "lambatCepat": -0.3,
+    "garisGiliran": 8,
+    "batasPutaran": 60
+  },
+  "ai": {
+    "acakBiasa": 0.25,
+    "acakCerita": 0.4,
+    "acakTangguh": 0,
+    "musuhCeritaStat": 0.85,
+    "bosFase": [0.7, 0.4]
+  },
+  "exp": {
+    "dasar": 20,
+    "pangkat": 1.6,
+    "perLevelMusuh": 8,
+    "pengaliElite": 1.5,
+    "pengaliBos": 3,
+    "pengaliCadangan": 0.6,
+    "kejarSelisih": 5,
+    "kejarPengali": 1.5,
+    "levelMaks": 99
+  },
+  "tasUji": {
+    "kue_lapis": 3, "jamu_kuat": 1, "nasi_tumpeng": 1, "wedang_jahe": 2, "penawar": 2, "bangkit": 1,
+    "peluru_api": 2, "peluru_air": 2, "peluru_angin": 2, "peluru_tanah": 2,
+    "peluru_petir": 2, "peluru_rimba": 2, "peluru_cahaya": 1, "peluru_bayang": 1
+  }
+}

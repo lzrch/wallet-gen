@@ -1,0 +1,16 @@
+{
+  "resonansi": [
+    { "id": "kejut",        "pasangan": ["air", "petir"] },
+    { "id": "badai_api",    "pasangan": ["api", "angin"] },
+    { "id": "kobaran",      "pasangan": ["api", "rimba"] },
+    { "id": "lumpur",       "pasangan": ["air", "tanah"] },
+    { "id": "kaca",         "pasangan": ["tanah", "api"] },
+    { "id": "mekar",        "pasangan": ["rimba", "air"] },
+    { "id": "topan_listrik","pasangan": ["angin", "petir"] },
+    { "id": "gerhana",      "pasangan": ["cahaya", "bayang"] },
+    { "id": "fotosintesis", "pasangan": ["rimba", "petir"] },
+    { "id": "badai_pasir",  "pasangan": ["tanah", "angin"] },
+    { "id": "suci",         "pasangan": ["cahaya", "*"] },
+    { "id": "kutuk",        "pasangan": ["bayang", "*"] }
+  ]
+}

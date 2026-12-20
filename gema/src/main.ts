@@ -15,6 +15,9 @@ import { layarJudul } from './ui/layarJudul';
 import { layarPengaturan, terapkanPengaturanTampilan } from './ui/layarPengaturan';
 import { layarSimpan } from './ui/layarSimpan';
 import { layarUji } from './ui/layarUji';
+import { layarDungeon } from './ui/layarDungeon';
+import { layarMarkas } from './ui/layarMarkas';
+import { layarStarter } from './ui/layarStarter';
 import { nav } from './ui/nav';
 
 async function mulai(): Promise<void> {
@@ -44,6 +47,23 @@ async function mulai(): Promise<void> {
   };
   nav.simpanMuat = () => app.ke(layarSimpan(app));
   nav.pengaturan = () => app.ke(layarPengaturan(app));
+  nav.starter = () => app.ke(layarStarter(app));
+  nav.markas = () => (store.get().petualangan ? app.ke(layarMarkas(app)) : nav.starter());
+  nav.dungeon = () => {
+    const p = store.get().petualangan;
+    if (p?.ekspedisi) app.ke(layarDungeon(app));
+    else nav.markas();
+  };
+  nav.lanjutkan = () => {
+    const s = store.get();
+    const p = s.petualangan;
+    // Battle dungeon yang belum selesai lebih dulu, lalu peta/Markas, baru Battle Test.
+    if (p?.ekspedisi?.battle && s.battle) nav.battle();
+    else if (p?.ekspedisi) nav.dungeon();
+    else if (p) nav.markas();
+    else if (s.battle) nav.battle();
+    else nav.starter();
+  };
 
   await panggung.siap;
   document.documentElement.classList.add('siap');

@@ -49,6 +49,14 @@ Nama yang kebetulan sama persis dengan jurus/item terkenal di game lain diganti 
 | Mode Uji | Battle Test |
 | Jurus pamungkas, skill khas | Ultimate, Signature |
 | Gerobak Hampa (bos) | Hollow Cart |
+| Lapisan, Lantai, Titik Rehat | Layer, Floor, Rest Point |
+| Daya rover | Energy |
+| Bor, Pemindai, Meriam Item | Drill, Scanner (tombol: Scan), Item Cannon |
+| Akrab, Hadiah | Affinity, Gift |
+| Telur, Kargo rover, Sarang | Egg, Cargo Bay, Den |
+| Item hadiah & rover | Treat Basket, Spinning Top, Gamelan Disc, Rover Battery |
+
+Nama tempat ("Pasar Kenangan", "Markas", "Mata Air Kenangan") tetap bahasa Indonesia.
 
 ## Layar dan input
 
@@ -113,6 +121,32 @@ Desain lengkap ada di `design/gdd/battle-feel.md`. Semua angka yang bisa disetel
 | Tab disembunyikan saat animasi jalan: sisa animasi dilewati tanpa suara | Supaya tidak ada antrean animasi saat pemain kembali. |
 | Label efektivitas pindah ke baris kecil di bawah angka, dan angka dijepit di dalam arena | Angka berat (1.5×) dan sinematik (1.8×) sempat keluar dari layar HP. |
 | CD-GDD-ALIGN berstatus NOT ASSESSED | Mode review Lean, dan proyek ini belum punya pillar dokumen yang bisa dicek otomatis. Perlu dicek manual sebelum desain ini dianggap final. |
+
+## Dungeon (Fase 2)
+
+Logika ada di `src/core/dungeon/` (murni, tanpa Phaser/DOM): `generator.ts` membuat lantai dari seed, `petualangan.ts` berisi reducer `jalankan(k, p, perintah) → { p, ev }`. Layar memutar event lewat `DungeonScene`. Semua angka ada di `src/data/dungeon.json`.
+
+| Keputusan | Alasan |
+| --- | --- |
+| Lantai biasa: ruang acak + koridor pohon rentang minimum + 1 jalur ekstra. Start di ruang pertama, tangga di ruang terjauh. Musuh minimal 6 petak dari start | Bisa ditebak dari seed, selalu terhubung, dan pemain tidak langsung disergap |
+| Lantai 5 (Rest Point) dan 10 (Boss) digambar tangan | Momen penting harus konsisten |
+| Jebakan tersembunyi sampai Scan, dan generator menjamin setiap jebakan bisa dihindari (peta tetap terhubung tanpa petak itu). Listrik −10% HP (tidak pernah membuat pingsan), ranjau −20 Energy, kabut menghapus ingatan peta | Jebakan menghukum ringan, tidak pernah membuat buntu |
+| Drill memecah dinding retak. Mulai lantai 6 ada lemari rahasia berisi peti | Modul punya alasan dipakai |
+| Modul didapat saat mencapai lantai: Item Cannon lantai 1, Scanner lantai 2, Drill lantai 6 | Satu sistem baru per tahap, sesuai onboarding GDD |
+| Musuh bergerak satu langkah tiap kamu melangkah: mengejar dalam 5 petak (BFS), selain itu jalan acak. Setelah battle ada 2–3 langkah "tenang" | Musuh terlihat dan bisa dihindari |
+| Serangan dari belakang: siapa yang menabrak searah hadap lawannya mendapat Surge di putaran 1 | Memberi alasan memperhatikan arah musuh |
+| HP terbawa antar-battle sebagai rasio 0..1. Gema yang sadar pulih 1% per langkah; yang pingsan tetap pingsan | Sim balance: tanpa regen, kerugian menumpuk dan Lapisan hanya tamat 5% |
+| Kalah: kembali ke titik simpan (awal lantai atau mata air), tim pulih, peti yang sudah dibuka tetap milikmu | Kalah memakan waktu, tidak menghapus hasil |
+| Rekrut: meter Affinity = peluang ikut (%) setelah grup kalah. Dasar 35, Gift yang disukai ×2, lainnya ×0,6. Kandidat = musuh terakhir yang pingsan. Kargo penuh (6) → ke Den di Markas. Boss tidak menerima Gift | Peluang ditampilkan jujur. Sim: rata-rata 6–7 rekrut per run |
+| Lantai 1–3 `aman`: musuh yang elemennya unggul atas tim tidak muncul | Duel 1 lawan 1 di awal hampir selalu ditentukan elemen (sim: Kancilo vs Lampito kalah 100%) |
+| Lantai boss punya mata air: pulih penuh + titik simpan | Percobaan pertama melawan boss adil; per percobaan kalah ±25–45% |
+| Egg dari peti menetas setelah 5 kemenangan, di level rata-rata tim | Hadiah jangka panjang tanpa sistem baru |
+| Menu dungeon punya "Kembali ke Markas" (darurat, tanpa portal). Lantai yang sudah dicapai tetap terbuka | Pemain tidak pernah terjebak |
+| Markas sementara jadi pengganti Kota Simpul: pulih penuh, pilih lantai (1, Rest Point bila sudah dicapai, semua lantai setelah boss kalah), atur tim, Den | Kota lengkap baru di Fase 3 |
+| Peta dungeon memakai skala piksel lebih besar (±11 petak melintang di HP portrait) | Petak 16 px terlalu kecil diketuk dengan skala battle |
+| Anti-buntu di battle ("Senyap merayap"): mulai putaran 12, heal melemah 10% per putaran sampai nol | Cermin dua penyembuh (Pausi vs Pausi) dulu buntu 59 putaran lalu seri. Sekarang selalu ada pemenang. Aturan ini juga berlaku di Battle Test |
+
+Balance Lapisan 1 dicek dengan `npm run sim:dungeon` (bot "pemain rata-rata" memakai reducer dan mesin battle asli). Hasil ada di [balance.md](balance.md). Gate Fase 2 di unit test: bot harus menamatkan boss dengan setiap starter (≥ 75% dari 12 run). Gate ini sudah dilihat gagal saat level boss dinaikkan ke 16 (7/12).
 
 ## Pengujian, build, dan rilis
 

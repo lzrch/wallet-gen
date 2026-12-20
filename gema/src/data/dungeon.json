@@ -1,0 +1,527 @@
+{
+  "awal": {
+    "pilihan": [
+      "kancilo",
+      "lampito",
+      "pausi"
+    ],
+    "level": 5,
+    "koin": 100,
+    "tas": {
+      "kue_lapis": 3,
+      "hadiah_makanan": 1,
+      "hadiah_mainan": 1,
+      "hadiah_lagu": 1
+    }
+  },
+  "rover": {
+    "dayaMaks": 100,
+    "biaya": {
+      "pemindai": 35,
+      "bor": 15
+    },
+    "jarakHadiah": 4,
+    "jarakKejar": 5,
+    "radiusTerang": 3,
+    "slotTim": 6,
+    "modul": {
+      "meriam": 1,
+      "pemindai": 2,
+      "bor": 6
+    },
+    "regenLangkah": 0.01
+  },
+  "akrab": {
+    "dasar": 35,
+    "suka": 2,
+    "tidakSuka": 0.6
+  },
+  "jebakan": {
+    "listrikHp": 0.1,
+    "ranjauDaya": 20
+  },
+  "koinPerLevel": 4,
+  "telurBattle": 5,
+  "peti": [
+    {
+      "tipe": "item",
+      "item": "kue_lapis",
+      "jumlah": [
+        1,
+        2
+      ],
+      "bobot": 6
+    },
+    {
+      "tipe": "item",
+      "item": "jamu_kuat",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 2
+    },
+    {
+      "tipe": "item",
+      "item": "wedang_jahe",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 2
+    },
+    {
+      "tipe": "item",
+      "item": "penawar",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 2
+    },
+    {
+      "tipe": "item",
+      "item": "bangkit",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 1
+    },
+    {
+      "tipe": "item",
+      "item": "hadiah_makanan",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 3
+    },
+    {
+      "tipe": "item",
+      "item": "hadiah_mainan",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 3
+    },
+    {
+      "tipe": "item",
+      "item": "hadiah_lagu",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 3
+    },
+    {
+      "tipe": "item",
+      "item": "aki_kancil",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 1
+    },
+    {
+      "tipe": "item",
+      "item": "peluru_air",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 1
+    },
+    {
+      "tipe": "item",
+      "item": "peluru_api",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 1
+    },
+    {
+      "tipe": "item",
+      "item": "peluru_petir",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 1
+    },
+    {
+      "tipe": "item",
+      "item": "peluru_rimba",
+      "jumlah": [
+        1,
+        1
+      ],
+      "bobot": 1
+    },
+    {
+      "tipe": "koin",
+      "jumlah": [
+        20,
+        60
+      ],
+      "bobot": 6
+    },
+    {
+      "tipe": "telur",
+      "bobot": 1
+    }
+  ],
+  "lapisan": [
+    {
+      "id": 1,
+      "musuh": [
+        {
+          "wujud": "lampito",
+          "bobot": 3
+        },
+        {
+          "wujud": "bemoni",
+          "bobot": 3
+        },
+        {
+          "wujud": "kunangi",
+          "bobot": 2
+        },
+        {
+          "wujud": "kafano",
+          "bobot": 2
+        },
+        {
+          "wujud": "kancilo",
+          "bobot": 1
+        },
+        {
+          "wujud": "pausi",
+          "bobot": 1
+        }
+      ],
+      "lantai": [
+        {
+          "jenis": "biasa",
+          "ukuran": [
+            24,
+            18
+          ],
+          "ruang": [
+            4,
+            5
+          ],
+          "musuh": [
+            3,
+            3
+          ],
+          "grup": [
+            1,
+            1
+          ],
+          "level": [
+            2,
+            3
+          ],
+          "hampa": 0,
+          "elite": 0,
+          "peti": [
+            2,
+            2
+          ],
+          "jebakan": [
+            0,
+            0
+          ],
+          "retak": 0,
+          "tutorial": "gerak",
+          "aman": true
+        },
+        {
+          "jenis": "biasa",
+          "ukuran": [
+            26,
+            18
+          ],
+          "ruang": [
+            4,
+            6
+          ],
+          "musuh": [
+            3,
+            4
+          ],
+          "grup": [
+            1,
+            1
+          ],
+          "level": [
+            3,
+            4
+          ],
+          "hampa": 0,
+          "elite": 0,
+          "peti": [
+            2,
+            3
+          ],
+          "jebakan": [
+            1,
+            2
+          ],
+          "retak": 0,
+          "tutorial": "elemen",
+          "aman": true
+        },
+        {
+          "jenis": "biasa",
+          "ukuran": [
+            28,
+            20
+          ],
+          "ruang": [
+            5,
+            6
+          ],
+          "musuh": [
+            4,
+            4
+          ],
+          "grup": [
+            1,
+            1
+          ],
+          "level": [
+            4,
+            5
+          ],
+          "hampa": 0.1,
+          "elite": 0,
+          "peti": [
+            2,
+            3
+          ],
+          "jebakan": [
+            1,
+            2
+          ],
+          "retak": 0,
+          "tutorial": "rekrut",
+          "aman": true
+        },
+        {
+          "jenis": "biasa",
+          "ukuran": [
+            28,
+            20
+          ],
+          "ruang": [
+            5,
+            7
+          ],
+          "musuh": [
+            4,
+            5
+          ],
+          "grup": [
+            1,
+            2
+          ],
+          "level": [
+            4,
+            6
+          ],
+          "hampa": 0.15,
+          "elite": 0,
+          "peti": [
+            3,
+            3
+          ],
+          "jebakan": [
+            2,
+            3
+          ],
+          "retak": 0,
+          "tutorial": "resonansi"
+        },
+        {
+          "jenis": "rehat",
+          "toko": [
+            "kue_lapis",
+            "jamu_kuat",
+            "wedang_jahe",
+            "penawar",
+            "bangkit",
+            "hadiah_makanan",
+            "hadiah_mainan",
+            "hadiah_lagu",
+            "aki_kancil",
+            "peluru_api",
+            "peluru_air",
+            "peluru_petir",
+            "peluru_rimba"
+          ]
+        },
+        {
+          "jenis": "biasa",
+          "ukuran": [
+            30,
+            22
+          ],
+          "ruang": [
+            5,
+            7
+          ],
+          "musuh": [
+            4,
+            5
+          ],
+          "grup": [
+            1,
+            2
+          ],
+          "level": [
+            6,
+            7
+          ],
+          "hampa": 0.25,
+          "elite": 1,
+          "peti": [
+            3,
+            3
+          ],
+          "jebakan": [
+            2,
+            3
+          ],
+          "retak": 2,
+          "tutorial": "bor"
+        },
+        {
+          "jenis": "biasa",
+          "ukuran": [
+            30,
+            22
+          ],
+          "ruang": [
+            6,
+            7
+          ],
+          "musuh": [
+            5,
+            5
+          ],
+          "grup": [
+            1,
+            2
+          ],
+          "level": [
+            7,
+            8
+          ],
+          "hampa": 0.25,
+          "elite": 1,
+          "peti": [
+            3,
+            4
+          ],
+          "jebakan": [
+            2,
+            3
+          ],
+          "retak": 2
+        },
+        {
+          "jenis": "biasa",
+          "ukuran": [
+            32,
+            24
+          ],
+          "ruang": [
+            6,
+            8
+          ],
+          "musuh": [
+            5,
+            6
+          ],
+          "grup": [
+            1,
+            2
+          ],
+          "level": [
+            8,
+            9
+          ],
+          "hampa": 0.3,
+          "elite": 1,
+          "peti": [
+            3,
+            4
+          ],
+          "jebakan": [
+            3,
+            4
+          ],
+          "retak": 3
+        },
+        {
+          "jenis": "biasa",
+          "ukuran": [
+            32,
+            24
+          ],
+          "ruang": [
+            6,
+            8
+          ],
+          "musuh": [
+            5,
+            6
+          ],
+          "grup": [
+            1,
+            3
+          ],
+          "level": [
+            8,
+            9
+          ],
+          "hampa": 0.35,
+          "elite": 2,
+          "peti": [
+            3,
+            4
+          ],
+          "jebakan": [
+            3,
+            4
+          ],
+          "retak": 3
+        },
+        {
+          "jenis": "bos",
+          "tim": [
+            {
+              "wujud": "lampito",
+              "level": 8,
+              "hampa": true
+            },
+            {
+              "wujud": "gerobak_hampa",
+              "level": 10,
+              "tipe": "bos"
+            },
+            {
+              "wujud": "bemoni",
+              "level": 8,
+              "hampa": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

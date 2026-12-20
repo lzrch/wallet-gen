@@ -142,7 +142,10 @@ test('keyboard saja: Enter, panah, angka skill, Esc', async ({ page, isMobile })
   await expect(page.locator('.ketuk')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page.locator('.menu-utama')).toBeVisible();
-  await page.keyboard.press('Enter'); // tombol utama = Battle Test
+  // Tanpa save, tombol utama = Petualangan Baru; Battle Test dicapai lewat fokus.
+  await expect(page.locator('.menu-utama button.utama')).toHaveText(/Petualangan Baru/);
+  await page.getByRole('button', { name: 'Battle Test' }).focus();
+  await page.keyboard.press('Enter');
   await expect(page.locator('.layar-uji')).toBeVisible();
   await page.getByRole('button', { name: 'Mulai Battle' }).focus();
   await page.keyboard.press('Enter');
@@ -172,4 +175,137 @@ test('pengaturan: slider ukuran teks mengubah ukuran huruf', async ({ page }) =>
   await slider.fill('1.4');
   const akhir = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
   expect(parseFloat(akhir)).toBeGreaterThan(parseFloat(awal));
+});
+
+// ---------------------------------------------------------------------------
+// Fase 2: Dungeon
+// ---------------------------------------------------------------------------
+
+type JendelaGema = { __gema: { store: { get(): any; kirim(a: unknown): void } } };
+const petualangan = (page: Page) => page.evaluate(() => (window as unknown as JendelaGema).__gema.store.get().petualangan);
+
+async function mulaiPetualangan(page: Page, starter = 'Kancilo') {
+  await buka(page);
+  await page.getByRole('button', { name: 'Petualangan Baru' }).click();
+  await expect(page.locator('.layar-starter')).toBeVisible();
+  await page.getByRole('button', { name: `Pilih ${starter}` }).click();
+  await page.getByRole('button', { name: 'Mulai' }).click();
+  await expect(page.locator('.layar-dungeon')).toBeVisible();
+  // Tutorial lantai 1 lalu modul Item Cannon.
+  for (let i = 0; i < 3; i++) {
+    const b = page.getByRole('button', { name: /Mengerti|Oke|Lanjut/ });
+    if (await b.isVisible({ timeout: 1500 }).catch(() => false)) await b.click();
+  }
+  await expect(page.locator('.dialog')).toHaveCount(0);
+}
+
+test('dungeon: pilih starter, HUD lengkap, tata letak HP/laptop, tombol cukup besar', async ({ page, isMobile }) => {
+  const err = pantauError(page);
+  await mulaiPetualangan(page);
+  const p = await petualangan(page);
+  expect(p.tim).toHaveLength(1);
+  expect(p.tim[0].wujud).toBe('kancilo');
+  expect(p.ekspedisi.lantai.nomor).toBe(1);
+  await expect(page.locator('.dg-judul')).toContainText('Layer 1');
+  await expect(page.locator('.dg-judul')).toContainText('Floor 1');
+  await expect(page.locator('.dg-daya')).toContainText('100/100');
+  const peta = (await page.locator('.dg-peta').boundingBox())!;
+  const aksi = (await page.locator('.dg-aksi').boundingBox())!;
+  if (isMobile) expect(aksi.y).toBeGreaterThanOrEqual(peta.y + peta.height - 1);
+  else expect(aksi.x).toBeGreaterThanOrEqual(peta.x + peta.width - 1);
+  expect(peta.height).toBeGreaterThan(250);
+  for (const b of await page.locator('.layar-dungeon button:visible').all()) {
+    const box = (await b.boundingBox())!;
+    expect(box.height, (await b.getAttribute('aria-label')) ?? (await b.textContent()) ?? '').toBeGreaterThanOrEqual(47.5);
+  }
+  expect(err).toEqual([]);
+});
+
+test('dungeon: bergerak dengan ketukan peta / keyboard, lalu lanjut setelah muat ulang', async ({ page, isMobile }) => {
+  const err = pantauError(page);
+  await mulaiPetualangan(page);
+  const awal = await petualangan(page);
+  const l = awal.ekspedisi.lantai;
+  const { x, y } = awal.ekspedisi.pos;
+  const lantai = (cx: number, cy: number) => l.petak[cy * l.w + cx] === 1 && !l.musuh.some((m: { x: number; y: number }) => m.x === cx && m.y === cy);
+  const arah = ([['kanan', 1, 0, 'ArrowRight'], ['kiri', -1, 0, 'ArrowLeft'], ['bawah', 0, 1, 'ArrowDown'], ['atas', 0, -1, 'ArrowUp']] as const).find(([, dx, dy]) => lantai(x + dx, y + dy))!;
+  if (isMobile) {
+    // Ketuk petak tetangga: posisi CSS dihitung oleh scene.
+    const pos = await page.evaluate(([tx, ty]) => {
+      const s = (window as any).__gema.app.panggung.game.scene.getScene('Dungeon');
+      return s.posisiCss(tx, ty);
+    }, [x + arah[1], y + arah[2]]);
+    const peta = (await page.locator('.dg-peta').boundingBox())!;
+    await page.mouse.click(peta.x + pos.x, peta.y + pos.y + 8);
+  } else {
+    await page.keyboard.press(arah[3]);
+  }
+  await expect.poll(async () => (await petualangan(page)).ekspedisi.pos).toEqual({ x: x + arah[1], y: y + arah[2] });
+  expect((await petualangan(page)).ekspedisi.langkah).toBeGreaterThan(0);
+  await page.waitForTimeout(700);
+  await page.reload();
+  await page.locator('.ketuk').click();
+  await page.getByRole('button', { name: 'Lanjutkan' }).click();
+  await expect(page.locator('.layar-dungeon')).toBeVisible();
+  expect((await petualangan(page)).ekspedisi.pos).toEqual({ x: x + arah[1], y: y + arah[2] });
+  expect(err).toEqual([]);
+});
+
+test('dungeon: tabrak musuh dari belakang → battle → hasil → kembali ke peta', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'alur keyboard; ketuk peta dites terpisah');
+  const err = pantauError(page);
+  await mulaiPetualangan(page);
+  // Taruh satu musuh lemah tepat di samping rover, menghadap menjauh (serangan dari belakang).
+  const arahKey = await page.evaluate(() => {
+    const g = (window as unknown as JendelaGema).__gema;
+    const p = structuredClone(g.store.get().petualangan);
+    const e = p.ekspedisi;
+    const l = e.lantai;
+    const opsi = [['kanan', 1, 0, 'ArrowRight'], ['kiri', -1, 0, 'ArrowLeft'], ['bawah', 0, 1, 'ArrowDown'], ['atas', 0, -1, 'ArrowUp']] as const;
+    const pilih = opsi.find(([, dx, dy]) => l.petak[(e.pos.y + dy) * l.w + e.pos.x + dx] === 1)!;
+    l.musuh = [{ id: 'mx', x: e.pos.x + pilih[1], y: e.pos.y + pilih[2], arah: pilih[0], tim: [{ wujud: 'bemoni', level: 2 }], akrab: 100, elite: false, bos: false }];
+    e.tenang = 5;
+    g.store.kirim({ tipe: 'petualangan', p });
+    return pilih[3];
+  });
+  await page.keyboard.press(arahKey);
+  await expect(page.locator('.layar-battle')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('button.skill').first()).toBeVisible({ timeout: 30_000 });
+  const kec = page.locator('.arena-tombol .kec');
+  await kec.click();
+  await kec.click();
+  await page.locator('.arena-tombol button', { hasText: 'Auto' }).click();
+  await expect(page.locator('.hasil-judul')).toBeVisible({ timeout: 100_000 });
+  await expect(page.locator('.hasil-judul')).toHaveText('Menang!');
+  await expect(page.getByRole('button', { name: 'Main lagi' })).toHaveCount(0);
+  // Affinity 100% → Gema menawarkan diri.
+  await expect(page.locator('.tawaran-battle')).toContainText('ingin ikut');
+  await page.getByRole('button', { name: 'Terima' }).click();
+  await expect(page.locator('.tawaran-battle')).toContainText('bergabung');
+  await page.getByRole('button', { name: 'Lanjut' }).click();
+  await expect(page.locator('.layar-dungeon')).toBeVisible();
+  const p = await petualangan(page);
+  expect(p.tim.map((g: { wujud: string }) => g.wujud)).toEqual(['kancilo', 'bemoni']);
+  expect(p.ekspedisi.battle).toBeNull();
+  expect(p.ekspedisi.lantai.musuh).toHaveLength(0);
+  expect(p.tim[0].exp + p.tim[0].level).toBeGreaterThan(5);
+  expect(await stateBattle(page)).toBe('null');
+  await expect(page.locator('.dg-chip')).toHaveCount(2);
+  expect(err).toEqual([]);
+});
+
+test('markas: pulang lewat menu, pilih lantai, berangkat lagi', async ({ page }) => {
+  const err = pantauError(page);
+  await mulaiPetualangan(page);
+  await page.locator('.menu-tombol').click();
+  await expect(page.locator('.dialog')).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('menu.png') });
+  await page.getByRole('button', { name: 'Kembali ke Markas' }).click();
+  await page.getByRole('button', { name: 'Pulang' }).click();
+  await expect(page.locator('.layar-markas')).toBeVisible();
+  await expect(page.locator('.grid-lantai button')).toHaveCount(1);
+  await page.locator('.grid-lantai button').first().click();
+  await expect(page.locator('.layar-dungeon')).toBeVisible();
+  expect((await petualangan(page)).ekspedisi.lantai.nomor).toBe(1);
+  expect(err).toEqual([]);
 });

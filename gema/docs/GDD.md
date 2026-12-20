@@ -1031,13 +1031,15 @@ Gerbang: battle 3 lawan 3 terasa seru di HP dan laptop, semua tes logika lulus.
 
 ### Fase 2: Dungeon
 
-- [ ] Generator lantai dengan seed
-- [ ] Rover bergerak per petak, musuh terlihat, peti, jebakan
-- [ ] Modul Bor, Pemindai, Meriam Item
-- [ ] Rekrut lewat hadiah dan meter Akrab
-- [ ] Lapisan 1 lengkap (10 lantai + bos). Paralel: panduan gaya dan 3 Gema contoh mulai digambar
+- [x] Generator lantai dengan seed
+- [x] Rover bergerak per petak, musuh terlihat, peti, jebakan
+- [x] Modul Bor, Pemindai, Meriam Item
+- [x] Rekrut lewat hadiah dan meter Akrab
+- [x] Lapisan 1 lengkap (10 lantai + bos). Paralel: panduan gaya dan 3 Gema contoh mulai digambar
 
 Gerbang: satu Lapisan bisa dimainkan dari awal sampai bos.
+
+Status: **selesai**. Gate dicek oleh simulasi bot di unit test dan `npm run sim:dungeon` (lihat docs/keputusan.md · Dungeon). Sprite tetap prosedural; panduan gaya gambar tangan belum dibuat.
 
 ### Fase 3: Kota dan progresi (MVP)
 

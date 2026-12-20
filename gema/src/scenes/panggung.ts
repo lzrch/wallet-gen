@@ -11,8 +11,9 @@ import { konten } from '../core/konten';
 import { kanvasSprite } from '../grafis/piksel';
 import { ArenaScene } from './ArenaScene';
 import { BootScene } from './BootScene';
+import { DungeonScene } from './DungeonScene';
 import { JudulScene } from './JudulScene';
-import { hitungUkuran, type UkuranPanggung } from './skala';
+import { hitungUkuran, type ProfilSkala, type UkuranPanggung } from './skala';
 
 export { hitungUkuran, type UkuranPanggung };
 
@@ -22,6 +23,7 @@ export interface Panggung {
   pasang(induk: HTMLElement): void;
   judul(): void;
   arena(): ArenaScene;
+  dungeon(): DungeonScene;
   ukuran(): UkuranPanggung;
   siap: Promise<void>;
 }
@@ -30,6 +32,7 @@ export function buatPanggung(opsi: { fps30: boolean }): Panggung {
   const wadah = document.createElement('div');
   wadah.id = 'panggung';
   let ukuran = hitungUkuran(320, 180, 1);
+  let profil: ProfilSkala = 'arena';
   let selesaiSiap!: () => void;
   const siap = new Promise<void>((r) => (selesaiSiap = r));
 
@@ -45,7 +48,7 @@ export function buatPanggung(opsi: { fps30: boolean }): Panggung {
     fps: opsi.fps30 ? { target: 30, limit: 30 } : { target: 60 },
     scale: { mode: Phaser.Scale.NONE, zoom: ukuran.zoom, autoRound: false },
     input: { activePointers: 2 },
-    scene: [BootScene, JudulScene, ArenaScene],
+    scene: [BootScene, JudulScene, ArenaScene, DungeonScene],
     callbacks: {
       postBoot: () => selesaiSiap(),
     },
@@ -54,11 +57,16 @@ export function buatPanggung(opsi: { fps30: boolean }): Panggung {
   const sesuaikan = () => {
     const r = wadah.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return;
-    const baru = hitungUkuran(r.width, r.height, window.devicePixelRatio || 1);
+    const baru = hitungUkuran(r.width, r.height, window.devicePixelRatio || 1, profil);
     if (baru.w === ukuran.w && baru.h === ukuran.h && baru.zoom === ukuran.zoom) return;
     ukuran = baru;
     game.scale.resize(baru.w, baru.h);
     game.scale.setZoom(baru.zoom);
+  };
+  const aturProfil = (p: ProfilSkala) => {
+    if (p === profil) return;
+    profil = p;
+    sesuaikan();
   };
   const ro = new ResizeObserver(() => sesuaikan());
   ro.observe(wadah);
@@ -81,14 +89,22 @@ export function buatPanggung(opsi: { fps30: boolean }): Panggung {
       requestAnimationFrame(sesuaikan);
     },
     judul() {
+      aturProfil('arena');
       const sm = game.scene;
-      if (sm.isActive('Arena')) sm.stop('Arena');
+      for (const n of ['Arena', 'Dungeon']) if (sm.isActive(n)) sm.stop(n);
       if (!sm.isActive('Judul')) sm.start('Judul');
     },
     arena() {
+      aturProfil('arena');
       const sm = game.scene;
-      if (sm.isActive('Judul')) sm.stop('Judul');
+      for (const n of ['Judul', 'Dungeon']) if (sm.isActive(n)) sm.stop(n);
       return sm.getScene('Arena') as ArenaScene;
+    },
+    dungeon() {
+      aturProfil('peta');
+      const sm = game.scene;
+      for (const n of ['Judul', 'Arena']) if (sm.isActive(n)) sm.stop(n);
+      return sm.getScene('Dungeon') as DungeonScene;
     },
     ukuran: () => ukuran,
   };

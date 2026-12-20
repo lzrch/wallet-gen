@@ -90,7 +90,7 @@ function buatUnit(k: Konten, su: SetupUnit, tim: Tim, idx: number, kesulitan: st
     tahan: Math.round(st.tahan * lemah),
     fokus: Math.round(st.fokus * lemah),
     cepat: Math.round(st.cepat * lemah),
-    hp: Math.round(st.hpMaks * lemah),
+    hp: su.hpRasio === undefined ? Math.round(st.hpMaks * lemah) : Math.max(1, Math.min(Math.round(st.hpMaks * lemah), Math.round(st.hpMaks * lemah * su.hpRasio))),
     semangat: k.aturan.battle.semangatAwal,
     skill: su.skill ?? (bos ? w.skill.map((x) => x.id) : loadoutBawaan(w, su.level)),
     khas: bos ? null : khasTerbuka(w, su.level) ? w.khas : null,
@@ -149,7 +149,10 @@ export function mulaiBattle(setup: SetupBattle, k: Konten = kontenBawaan()): Has
     tas: { ...(setup.tas ?? {}) },
     kesulitan,
     statistik: { aksi: 0, resonansi: 0, gelombang: 0, pecah: 0 },
+    sergap: setup.sergap ?? null,
+    pingsanTerakhir: null,
   };
+  s.hpAwal = Object.fromEntries(s.units.map((u) => [u.id, u.hp]));
   const c: Ctx = { s, rng: buatRng(s.rng), ev: [], k };
   c.ev.push({ t: 'mulai', putaran: 1 });
   lanjutkan(c);
@@ -304,6 +307,11 @@ function mulaiPutaran(c: Ctx): void {
   s.perintahPenjagaDipakai = false;
   s.antrian = bangunAntrian(c.k, s, true);
   c.ev.push({ t: 'putaran', putaran: s.putaran });
+  // Sergap dari belakang di peta dungeon: Gema tercepat tim itu dapat aksi Gelombang pertama.
+  if (s.putaran === 1 && s.sergap) {
+    const pertama = s.antrian.map((e) => cariUnit(s, e.unit)).find((u) => u?.tim === s.sergap);
+    if (pertama) beriGelombang(c, s.sergap, pertama);
+  }
 }
 
 function akhiriPutaran(c: Ctx): void {
@@ -627,6 +635,7 @@ function lukai(
 
 function pingsankan(c: Ctx, t: Unit): void {
   t.pingsan = true;
+  if (t.tim === 'musuh') c.s.pingsanTerakhir = t.id;
   t.hp = 0;
   t.kuda = null;
   t.menyiapkan = null;
@@ -825,8 +834,15 @@ function beriMod(c: Ctx, t: Unit, stat: Unit['mod'][number]['stat'], nilai: numb
   c.ev.push({ t: 'mod', target: t.id, stat, nilai });
 }
 
+/** Pengali heal anti-buntu ("Senyap merayap"): 1 sampai putaran `senyapPutaran`, lalu turun ke 0. */
+export function pengaliSenyap(k: Konten, putaran: number): number {
+  const b = k.aturan.battle;
+  return Math.max(0, 1 - Math.max(0, putaran - b.senyapPutaran) * b.senyapTurun);
+}
+
 function sembuhkan(c: Ctx, t: Unit, jumlah: number): void {
   if (t.pingsan) return;
+  jumlah = Math.round(jumlah * pengaliSenyap(c.k, c.s.putaran));
   const sebelum = t.hp;
   t.hp = Math.min(t.hpMaks, t.hp + Math.max(0, jumlah));
   c.ev.push({ t: 'heal', target: t.id, jumlah: t.hp - sebelum, hp: t.hp });

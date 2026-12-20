@@ -1,6 +1,6 @@
 /** Pembantu kecil untuk membangun DOM tanpa framework. */
 
-type Anak = Node | string | number | null | undefined | false;
+export type Anak = Node | string | number | null | undefined | false;
 type Atribut = Record<string, string | number | boolean | null | undefined | EventListener>;
 
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attr: Atribut = {}, ...anak: (Anak | Anak[])[]): HTMLElementTagNameMap[K] {

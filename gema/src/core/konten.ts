@@ -9,8 +9,11 @@ import skillJson from '../data/skill.json';
 import itemJson from '../data/item.json';
 import gemaJson from '../data/gema.json';
 import aturanJson from '../data/aturan.json';
+import dungeonJson from '../data/dungeon.json';
 import {
   AturanFileSchema,
+  DungeonFileSchema,
+  MODUL,
   ElemenFileSchema,
   GemaFileSchema,
   ItemFileSchema,
@@ -18,6 +21,7 @@ import {
   SkillFileSchema,
   ELEMEN,
   type AturanData,
+  type DungeonData,
   type ElemenData,
   type ElemenFile,
   type ElemenId,
@@ -37,6 +41,7 @@ export interface Konten {
   keluarga: Map<string, KeluargaData>;
   wujud: Map<string, WujudData>;
   aturan: AturanData;
+  dungeon: DungeonData;
 }
 
 export interface MentahKonten {
@@ -46,6 +51,7 @@ export interface MentahKonten {
   item: unknown;
   gema: unknown;
   aturan: unknown;
+  dungeon: unknown;
 }
 
 export const MENTAH: MentahKonten = {
@@ -55,6 +61,7 @@ export const MENTAH: MentahKonten = {
   item: itemJson,
   gema: gemaJson,
   aturan: aturanJson,
+  dungeon: dungeonJson,
 };
 
 /** Validasi skema + bangun peta. Melempar error dengan pesan jelas bila data rusak. */
@@ -76,6 +83,7 @@ export function bangunKonten(m: MentahKonten = MENTAH): Konten {
   const item = parse(ItemFileSchema, m.item, 'item.json');
   const gema = parse(GemaFileSchema, m.gema, 'gema.json');
   const aturan = parse(AturanFileSchema, m.aturan, 'aturan.json');
+  const dungeon = parse(DungeonFileSchema, m.dungeon, 'dungeon.json');
 
   return {
     elemen: new Map(elemen.elemen.map((e) => [e.id, e])),
@@ -86,6 +94,7 @@ export function bangunKonten(m: MentahKonten = MENTAH): Konten {
     keluarga: new Map(gema.keluarga.map((k) => [k.id, k])),
     wujud: new Map(gema.wujud.map((w) => [w.id, w])),
     aturan,
+    dungeon,
   };
 }
 
@@ -157,6 +166,45 @@ export function periksaKonten(k: Konten, lang: Record<string, string>): string[]
   }
 
   for (const id of Object.keys(k.aturan.tasUji)) if (!k.item.has(id)) masalah.push(`tasUji: item tidak dikenal ${id}`);
+  for (const it of k.item.values()) {
+    if (it.jenis === 'hadiah' && !it.selera) masalah.push(`Hadiah ${it.id} butuh selera`);
+    if (it.jenis === 'rover' && !it.daya) masalah.push(`Item rover ${it.id} butuh daya`);
+  }
+
+  // Dungeon: semua referensi wujud/item ada, dan teks tutorial & modul tersedia.
+  const d = k.dungeon;
+  const cekWujud = (id: string, di: string) => {
+    if (!k.wujud.has(id)) masalah.push(`${di}: wujud tidak dikenal ${id}`);
+  };
+  const cekItem = (id: string, di: string) => {
+    if (!k.item.has(id)) masalah.push(`${di}: item tidak dikenal ${id}`);
+  };
+  for (const id of d.awal.pilihan) {
+    cekWujud(id, 'dungeon.awal.pilihan');
+    if (k.wujud.get(id)?.hanyaMusuh) masalah.push(`dungeon.awal.pilihan: ${id} khusus musuh`);
+  }
+  for (const id of Object.keys(d.awal.tas)) cekItem(id, 'dungeon.awal.tas');
+  for (const p of d.peti) if (p.tipe === 'item') cekItem(p.item, 'dungeon.peti');
+  for (const m of MODUL) butuhTeks(`modul.${m}`), butuhTeks(`modul.${m}.desk`);
+  for (const lp of d.lapisan) {
+    butuhTeks(`lapisan.${lp.id}`);
+    for (const m of lp.musuh) {
+      cekWujud(m.wujud, `lapisan ${lp.id}`);
+      if (k.wujud.get(m.wujud)?.bos) masalah.push(`lapisan ${lp.id}: bos ${m.wujud} tidak boleh muncul sebagai musuh biasa`);
+    }
+    if (!lp.lantai.some((x) => x.jenis === 'bos')) masalah.push(`lapisan ${lp.id}: tidak ada lantai bos`);
+    if (lp.lantai[lp.lantai.length - 1]?.jenis !== 'bos') masalah.push(`lapisan ${lp.id}: lantai terakhir harus bos`);
+    lp.lantai.forEach((x, i) => {
+      const di = `lapisan ${lp.id} lantai ${i + 1}`;
+      if (x.jenis === 'rehat') for (const id of x.toko) cekItem(id, di);
+      if (x.jenis === 'bos') for (const u of x.tim) cekWujud(u.wujud, di);
+      if (x.jenis === 'biasa') {
+        if (x.tutorial) butuhTeks(`tutorial.${x.tutorial}`), butuhTeks(`tutorial.${x.tutorial}.desk`);
+        if (x.ruang[0] < 2) masalah.push(`${di}: minimal 2 ruangan (mulai dan tangga)`);
+        if (x.grup[1] > 3) masalah.push(`${di}: grup musuh maksimal 3`);
+      }
+    });
+  }
 
   return masalah;
 }

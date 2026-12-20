@@ -40,7 +40,9 @@
     "racunHp": 0.1,
     "lambatCepat": -0.3,
     "garisGiliran": 8,
-    "batasPutaran": 60
+    "batasPutaran": 60,
+    "senyapPutaran": 12,
+    "senyapTurun": 0.1
   },
   "ai": {
     "acakBiasa": 0.25,

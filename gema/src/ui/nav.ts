@@ -11,6 +11,12 @@ export interface Nav {
   battle(awal?: BattleEvent[]): void;
   simpanMuat(): void;
   pengaturan(): void;
+  /** Petualangan: pilih Gema pertama, Markas, dan peta dungeon. */
+  starter(): void;
+  markas(): void;
+  dungeon(): void;
+  /** Lanjutkan permainan terakhir (battle, dungeon, Markas, atau Battle Test). */
+  lanjutkan(): void;
 }
 
 export const nav: Nav = {
@@ -19,4 +25,8 @@ export const nav: Nav = {
   battle: () => undefined,
   simpanMuat: () => undefined,
   pengaturan: () => undefined,
+  starter: () => undefined,
+  markas: () => undefined,
+  dungeon: () => undefined,
+  lanjutkan: () => undefined,
 };

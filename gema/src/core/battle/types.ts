@@ -98,6 +98,12 @@ export interface BattleState {
   tas: Record<string, number>;
   kesulitan: Kesulitan;
   statistik: { aksi: number; resonansi: number; gelombang: number; pecah: number };
+  /** Tim yang menyerang dari belakang di peta: dapat Gelombang di putaran pertama. */
+  sergap?: Tim | null;
+  /** HP tiap unit saat battle dibuat (HP dungeon terbawa), untuk memutar ulang pembuka. */
+  hpAwal?: Record<string, number>;
+  /** Musuh terakhir yang pingsan (calon rekrut setelah battle dungeon). */
+  pingsanTerakhir?: string | null;
 }
 
 export interface SetupUnit {
@@ -108,6 +114,8 @@ export interface SetupUnit {
   retakan?: ElemenId[];
   tipe?: TipeMusuh;
   taktik?: Taktik;
+  /** HP awal sebagai rasio HP maksimal (HP yang terbawa di dungeon). Kosong = penuh. */
+  hpRasio?: number;
 }
 
 export interface SetupBattle {
@@ -116,6 +124,7 @@ export interface SetupBattle {
   musuh: SetupUnit[];
   kesulitan?: Kesulitan;
   tas?: Record<string, number>;
+  sergap?: Tim;
 }
 
 export type Perintah =

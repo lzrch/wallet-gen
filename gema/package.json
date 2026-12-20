@@ -2,7 +2,7 @@
   "name": "gema-penjaga-lapisan",
   "private": true,
   "version": "0.1.0",
-  "description": "GEMA: Penjaga Lapisan \u2014 RPG monster-tamer 2D orisinal (Phaser 4 + TypeScript + Vite, PWA)",
+  "description": "GEMA: Penjaga Lapisan — RPG monster-tamer 2D orisinal (Phaser 4 + TypeScript + Vite, PWA)",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -14,7 +14,8 @@
     "validate:data": "tsx scripts/validate-data.ts",
     "balance": "tsx scripts/balance-sim.ts",
     "typecheck": "tsc --noEmit",
-    "icons": "tsx scripts/buat-ikon.ts"
+    "icons": "tsx scripts/buat-ikon.ts",
+    "sim:dungeon": "tsx scripts/sim-dungeon.ts"
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",

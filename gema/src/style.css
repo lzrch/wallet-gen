@@ -1695,3 +1695,526 @@ html[data-kurangi-efek='1'] .plat.bisa-dipilih {
     animation: none;
   }
 }
+
+/* ================================================================== DUNGEON */
+.layar-dungeon {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dg-atas {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  background: var(--panel);
+  border-bottom: 2px solid var(--garis);
+  min-width: 0;
+}
+
+.menu-tombol {
+  width: 48px;
+  min-width: 48px;
+  padding: 0;
+  font-size: 1.3rem;
+}
+
+.dg-judul {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.dg-judul strong,
+.dg-judul span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dg-judul span {
+  font-size: 0.85rem;
+  color: var(--teks-redup);
+}
+
+.dg-daya {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.35rem;
+  align-items: center;
+  width: clamp(92px, 26vw, 180px);
+  font-size: 0.8rem;
+}
+
+.dg-daya > span {
+  color: var(--emas);
+  grid-row: 1;
+}
+
+.dg-daya .bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.dg-daya small {
+  grid-row: 1;
+  grid-column: 2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar.daya .bar-isi {
+  background: var(--emas);
+}
+
+.bar.exp .bar-isi {
+  background: var(--biru);
+}
+
+.dg-koin {
+  color: var(--emas);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dg-tengah {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.dg-peta {
+  position: relative;
+  overflow: hidden;
+  min-height: 160px;
+  background: #0b0710;
+  touch-action: none;
+}
+
+.dg-tim {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border-top: 2px solid var(--garis);
+  overflow-x: auto;
+}
+
+.dg-chip {
+  flex: 1 1 0;
+  min-width: 84px;
+  max-width: 180px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.dg-chip.cadangan {
+  opacity: 0.7;
+  border-style: dashed;
+}
+
+.dg-chip.pingsan .potret {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.dg-chip-isi {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+
+.dg-chip-isi small {
+  font-size: 0.75rem;
+}
+
+.dg-aksi {
+  position: relative;
+  padding: 0.4rem 0.5rem;
+  background: var(--panel);
+  border-top: 2px solid var(--garis);
+}
+
+.dg-tombol-baris {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 6px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.dg-tombol {
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px;
+  font-size: 0.85rem;
+  position: relative;
+}
+
+.dg-tombol[hidden] {
+  display: none;
+}
+
+.dg-ikon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.dg-tombol kbd {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.65rem;
+  color: var(--teks-redup);
+  font-family: inherit;
+}
+
+@media (pointer: coarse) {
+  .dg-tombol kbd {
+    display: none;
+  }
+}
+
+.dpad {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  grid-template-areas: '. atas .' 'kiri . kanan' '. bawah .';
+  gap: 2px;
+  opacity: 0.85;
+  z-index: 3;
+}
+
+.dpad[hidden] {
+  display: none;
+}
+
+.dpad button {
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: rgb(36 22 52 / 80%);
+  font-size: 1.2rem;
+}
+
+.dpad-atas {
+  grid-area: atas;
+}
+.dpad-bawah {
+  grid-area: bawah;
+}
+.dpad-kiri {
+  grid-area: kiri;
+}
+.dpad-kanan {
+  grid-area: kanan;
+}
+
+/* Landscape lebar: tim & aksi di kolom kanan, peta penuh di kiri. */
+@media (orientation: landscape) and (min-width: 700px) {
+  .layar-dungeon {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 26vw, 320px);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'atas atas' 'tengah aksi';
+  }
+  .dg-atas {
+    grid-area: atas;
+  }
+  .dg-tengah {
+    grid-area: tengah;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dg-tim {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    flex-direction: column;
+    background: none;
+    border: 0;
+    padding: 0;
+    max-height: calc(100% - 12px);
+    pointer-events: none;
+  }
+  .dg-chip {
+    pointer-events: auto;
+    flex: none;
+    width: 150px;
+    background: rgb(36 22 52 / 85%);
+  }
+  .dg-aksi {
+    grid-area: aksi;
+    border-top: 0;
+    border-left: 2px solid var(--garis);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .dg-tombol-baris {
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .dpad {
+    position: static;
+    align-self: center;
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------ daftar pilih & baris Gema */
+.daftar-pilih {
+  display: grid;
+  gap: 6px;
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+
+.pilih {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 2px;
+  min-height: 52px;
+}
+
+.pilih small {
+  color: var(--teks-redup);
+}
+
+.pilih-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.daftar-gema,
+.daftar-musuh,
+.daftar-tas {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gema-baris {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--panel-2);
+  border: 2px solid var(--garis);
+  border-radius: 10px;
+}
+
+.gema-baris.pingsan .potret {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.gema-baris .potret {
+  width: 40px;
+  height: 40px;
+}
+
+.gema-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.gema-nama {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.gema-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.gema-bar small {
+  font-size: 0.75rem;
+  color: var(--teks-redup);
+  font-variant-numeric: tabular-nums;
+  min-width: 6.5em;
+  text-align: right;
+}
+
+.gema-aksi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gema-aksi button {
+  min-height: 44px;
+  min-width: 48px;
+}
+
+/* ------------------------------------------------------------------ toko, tawaran, hasil */
+.toko-koin {
+  color: var(--emas);
+  font-weight: 700;
+}
+
+.toko {
+  display: grid;
+  gap: 6px;
+}
+
+.toko-baris {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--panel-2);
+  border-radius: 10px;
+}
+
+.toko-baris > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.toko-baris small {
+  color: var(--teks-redup);
+}
+
+.toko-baris .punya {
+  color: var(--teks);
+}
+
+.tawaran,
+.tawaran-battle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0.5rem 0;
+}
+
+.tawaran-battle:not(:empty) {
+  padding: 8px;
+  border: 2px solid var(--emas);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+.tawaran-battle > div:not(.baris) {
+  flex: 1;
+  min-width: 10em;
+  display: grid;
+}
+
+.tawaran-battle .baris {
+  width: 100%;
+}
+
+.tawaran-battle .baris button {
+  flex: 1;
+}
+
+.daftar-exp {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.daftar-exp li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.daftar-exp li span {
+  flex: 1;
+}
+
+.daftar-exp em {
+  color: var(--emas);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.telur {
+  margin: 0.25rem 0;
+}
+
+/* ------------------------------------------------------------------ markas & starter */
+.grid-lantai {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.grid-lantai button {
+  display: flex;
+  flex-direction: column;
+  min-height: 56px;
+}
+
+.grid-lantai small {
+  color: var(--teks-redup);
+  font-size: 0.75rem;
+}
+
+.starter-isi {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.starter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.starter-potret {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+
+.starter .utama {
+  margin-top: auto;
+  width: 100%;
+}
+
+.starter-pengantar {
+  grid-column: 1 / -1;
+}
+
+.grid-lantai .utama small {
+  color: inherit;
+  opacity: 0.8;
+}

@@ -518,3 +518,27 @@ describe('Regresi hasil code review', () => {
     expect(ada(r2.events, 'kebal')[0]).toEqual({ t: 'kebal', target: 'm0', aktif: false });
   });
 });
+
+describe('Anti-buntu (Senyap merayap)', () => {
+  it('heal penuh sampai putaran senyapPutaran, lalu melemah sampai nol', async () => {
+    const { pengaliSenyap } = await import('../../src/core/battle/engine');
+    const b = k.aturan.battle;
+    expect(pengaliSenyap(k, 1)).toBe(1);
+    expect(pengaliSenyap(k, b.senyapPutaran)).toBe(1);
+    expect(pengaliSenyap(k, b.senyapPutaran + 1)).toBeCloseTo(1 - b.senyapTurun);
+    expect(pengaliSenyap(k, b.senyapPutaran + Math.ceil(1 / b.senyapTurun))).toBe(0);
+    expect(pengaliSenyap(k, b.batasPutaran)).toBe(0);
+  });
+  it('cermin dua penyembuh selesai jauh sebelum batas putaran', () => {
+    let seri = 0;
+    let putaran = 0;
+    for (let i = 0; i < 40; i++) {
+      let st = mulaiBattle({ seed: i + 1, pemain: [{ wujud: 'pausi', level: 5 }], musuh: [{ wujud: 'pausi', level: 5 }], kesulitan: 'normal' }, k).state;
+      for (let j = 0; j < 4000 && st.fase !== 'selesai'; j++) st = terapkan(st, perintahOtomatis(st, k)!, k).state;
+      if (st.pemenang === 'seri') seri += 1;
+      putaran += st.putaran;
+    }
+    expect(seri).toBe(0);
+    expect(putaran / 40).toBeLessThan(35);
+  });
+});

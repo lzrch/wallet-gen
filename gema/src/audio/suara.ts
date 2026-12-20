@@ -7,7 +7,7 @@
  * Audio di HP baru boleh bunyi setelah sentuhan pertama: panggil buka() dari
  * handler input pengguna ("Ketuk untuk mulai").
  */
-export type Sfx = 'konfirmasi' | 'batal' | 'pindah' | 'pukul' | 'unggul' | 'ditahan' | 'heal' | 'resonansi' | 'gelombang' | 'pecah' | 'menang' | 'kalah' | 'telegraf' | 'pingsan';
+export type Sfx = 'konfirmasi' | 'batal' | 'pindah' | 'pukul' | 'unggul' | 'ditahan' | 'heal' | 'resonansi' | 'gelombang' | 'pecah' | 'menang' | 'kalah' | 'telegraf' | 'pingsan' | 'langkah' | 'tabrak' | 'peti' | 'jebakan' | 'pindai' | 'bor' | 'hadiah' | 'tangga';
 
 // Laras pelog (perkiraan, Hz) — nada dasar sekitar D4.
 const PELOG = [293.7, 311.1, 349.2, 415.3, 440.0, 466.2, 523.3];
@@ -160,6 +160,34 @@ class MesinSuara {
         break;
       case 'kalah':
         [4, 3, 1, 0].forEach((i, n) => this.logam(PELOG[i]!, t + n * 0.2, 0.8, 0.16));
+        break;
+      // ---- dungeon
+      case 'langkah':
+        this.desis(t, 0.03, 0.05, 900, 'lowpass');
+        break;
+      case 'tabrak':
+        this.nada(90, t, 0.08, { tipe: 'square', vol: 0.08, turun: 0.6 });
+        break;
+      case 'peti':
+        [2, 4, 6].forEach((i, n) => this.logam(PELOG[i]! * 2, t + n * 0.08, 0.5, 0.16));
+        break;
+      case 'jebakan':
+        this.desis(t, 0.25, 0.3, 2400, 'highpass');
+        this.nada(180, t, 0.25, { tipe: 'sawtooth', vol: 0.12, turun: 0.5 });
+        break;
+      case 'pindai':
+        this.nada(PELOG[0]! * 2, t, 0.6, { tipe: 'sine', vol: 0.12, turun: 2.5 });
+        this.logam(PELOG[5]! * 2, t + 0.3, 0.5, 0.1);
+        break;
+      case 'bor':
+        this.desis(t, 0.4, 0.4, 500, 'lowpass');
+        this.nada(70, t, 0.4, { tipe: 'square', vol: 0.12 });
+        break;
+      case 'hadiah':
+        [0, 4, 2, 6].forEach((i, n) => this.nada(PELOG[i]! * 2, t + n * 0.07, 0.25, { tipe: 'triangle', vol: 0.1 }));
+        break;
+      case 'tangga':
+        [6, 4, 2, 0].forEach((i, n) => this.logam(PELOG[i]!, t + n * 0.09, 0.6, 0.14));
         break;
     }
   }

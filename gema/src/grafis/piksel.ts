@@ -426,3 +426,64 @@ export function urlPotret(id: string, o: OpsiSprite = {}): string {
   }
   return url;
 }
+
+/**
+ * Ikon peta 16×16 dari sprite 32×32 (atau 48×48): tiap blok dipilih warna isi
+ * yang paling sering (garis tepi diabaikan), lalu diberi garis tepi 1 piksel
+ * baru. Hasilnya tetap pixel art tajam, bukan sprite yang diperkecil kabur.
+ */
+export function rgbaIkon(id: string, o: OpsiSprite = {}, ukuran = 16): { w: number; h: number; data: Uint8ClampedArray } {
+  const src = rgbaSprite(id, o);
+  const f = src.w / ukuran;
+  const isi = new Array<Rgb | null>(ukuran * ukuran).fill(null);
+  const tinta = TINTA.join(',');
+  for (let y = 0; y < ukuran; y++) {
+    for (let x = 0; x < ukuran; x++) {
+      const hitung = new Map<string, number>();
+      let kosong = 0;
+      for (let yy = 0; yy < f; yy++) {
+        for (let xx = 0; xx < f; xx++) {
+          const i = ((Math.floor(y * f) + yy) * src.w + Math.floor(x * f) + xx) * 4;
+          if (src.data[i + 3] === 0) {
+            kosong++;
+            continue;
+          }
+          const kunci = `${src.data[i]},${src.data[i + 1]},${src.data[i + 2]}`;
+          if (kunci === tinta) continue;
+          hitung.set(kunci, (hitung.get(kunci) ?? 0) + 1);
+        }
+      }
+      if (kosong * 2 > f * f || hitung.size === 0) continue;
+      const [terbanyak] = [...hitung.entries()].sort((a, b) => b[1] - a[1])[0]!;
+      isi[y * ukuran + x] = terbanyak.split(',').map(Number) as unknown as Rgb;
+    }
+  }
+  const data = new Uint8ClampedArray(ukuran * ukuran * 4);
+  for (let y = 0; y < ukuran; y++) {
+    for (let x = 0; x < ukuran; x++) {
+      const c = isi[y * ukuran + x];
+      const tepi = !c && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+        const nx = x + dx!;
+        const ny = y + dy!;
+        return nx >= 0 && ny >= 0 && nx < ukuran && ny < ukuran && !!isi[ny * ukuran + nx];
+      });
+      const warna = c ?? (tepi ? TINTA : null);
+      if (!warna) continue;
+      const i = (y * ukuran + x) * 4;
+      data[i] = warna[0];
+      data[i + 1] = warna[1];
+      data[i + 2] = warna[2];
+      data[i + 3] = 255;
+    }
+  }
+  return { w: ukuran, h: ukuran, data };
+}
+
+export function kanvasIkon(id: string, o: OpsiSprite = {}): HTMLCanvasElement {
+  const { w, h, data } = rgbaIkon(id, o);
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  c.getContext('2d')!.putImageData(new ImageData(data as Uint8ClampedArray<ArrayBuffer>, w, h), 0, 0);
+  return c;
+}

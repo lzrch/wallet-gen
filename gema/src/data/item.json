@@ -1,18 +1,22 @@
 {
   "item": [
-    { "id": "kue_lapis",   "jenis": "heal",     "harga": 50,  "target": "teman", "efek": [{ "tipe": "heal", "persen": 0.3, "ke": "target" }] },
-    { "id": "jamu_kuat",   "jenis": "heal",     "harga": 150, "target": "teman", "efek": [{ "tipe": "heal", "persen": 0.6, "ke": "target" }] },
-    { "id": "nasi_tumpeng","jenis": "heal",     "harga": 400, "target": "tim",   "efek": [{ "tipe": "heal", "persen": 0.4, "ke": "tim" }] },
-    { "id": "wedang_jahe", "jenis": "semangat", "harga": 120, "target": "teman", "efek": [{ "tipe": "semangat", "jumlah": 5, "ke": "target" }] },
-    { "id": "penawar",     "jenis": "status",   "harga": 80,  "target": "teman", "efek": [{ "tipe": "hapusBuruk", "jumlah": 99, "ke": "target" }] },
-    { "id": "bangkit",     "jenis": "hidupkan", "harga": 300, "target": "pingsan", "efek": [{ "tipe": "hidupkan", "persen": 0.3 }] },
-    { "id": "peluru_api",    "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "api",    "kuasa": 50, "efek": [] },
-    { "id": "peluru_air",    "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "air",    "kuasa": 50, "efek": [] },
-    { "id": "peluru_angin",  "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "angin",  "kuasa": 50, "efek": [] },
-    { "id": "peluru_tanah",  "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "tanah",  "kuasa": 50, "efek": [] },
-    { "id": "peluru_petir",  "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "petir",  "kuasa": 50, "efek": [] },
-    { "id": "peluru_rimba",  "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "rimba",  "kuasa": 50, "efek": [] },
-    { "id": "peluru_cahaya", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "cahaya", "kuasa": 50, "efek": [] },
-    { "id": "peluru_bayang", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "bayang", "kuasa": 50, "efek": [] }
+    {"id": "kue_lapis", "jenis": "heal", "harga": 50, "target": "teman", "efek": [{"tipe": "heal", "persen": 0.3, "ke": "target"}]},
+    {"id": "jamu_kuat", "jenis": "heal", "harga": 150, "target": "teman", "efek": [{"tipe": "heal", "persen": 0.6, "ke": "target"}]},
+    {"id": "nasi_tumpeng", "jenis": "heal", "harga": 400, "target": "tim", "efek": [{"tipe": "heal", "persen": 0.4, "ke": "tim"}]},
+    {"id": "wedang_jahe", "jenis": "semangat", "harga": 120, "target": "teman", "efek": [{"tipe": "semangat", "jumlah": 5, "ke": "target"}]},
+    {"id": "penawar", "jenis": "status", "harga": 80, "target": "teman", "efek": [{"tipe": "hapusBuruk", "jumlah": 99, "ke": "target"}]},
+    {"id": "bangkit", "jenis": "hidupkan", "harga": 300, "target": "pingsan", "efek": [{"tipe": "hidupkan", "persen": 0.3}]},
+    {"id": "peluru_api", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "api", "kuasa": 50, "efek": []},
+    {"id": "peluru_air", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "air", "kuasa": 50, "efek": []},
+    {"id": "peluru_angin", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "angin", "kuasa": 50, "efek": []},
+    {"id": "peluru_tanah", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "tanah", "kuasa": 50, "efek": []},
+    {"id": "peluru_petir", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "petir", "kuasa": 50, "efek": []},
+    {"id": "peluru_rimba", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "rimba", "kuasa": 50, "efek": []},
+    {"id": "peluru_cahaya", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "cahaya", "kuasa": 50, "efek": []},
+    {"id": "peluru_bayang", "jenis": "meriam", "harga": 100, "target": "musuh", "elemen": "bayang", "kuasa": 50, "efek": []},
+    {"id": "hadiah_makanan", "jenis": "hadiah", "harga": 60, "target": "peta", "selera": "makanan", "efek": []},
+    {"id": "hadiah_mainan", "jenis": "hadiah", "harga": 60, "target": "peta", "selera": "mainan", "efek": []},
+    {"id": "hadiah_lagu", "jenis": "hadiah", "harga": 60, "target": "peta", "selera": "lagu", "efek": []},
+    {"id": "aki_kancil", "jenis": "rover", "harga": 150, "target": "peta", "daya": 0.5, "efek": []}
   ]
 }

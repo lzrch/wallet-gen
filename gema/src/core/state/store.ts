@@ -3,8 +3,9 @@
  * Menyimpan game = menyimpan isi store. Logika murni, tanpa DOM.
  */
 import type { BattleState, Kesulitan, SetupUnit, Taktik, Tim } from '../battle/types';
+import type { Petualangan } from '../dungeon/types';
 
-export const VERSI_STATE = 1;
+export const VERSI_STATE = 2;
 
 export interface Pengaturan {
   ukuranTeks: number;
@@ -18,6 +19,8 @@ export interface Pengaturan {
   kesulitan: Kesulitan;
   taktikBawaan: Taktik;
   auto: boolean;
+  /** D-pad virtual di layar dungeon (GDD: opsional, selain ketuk petak). */
+  dpad: boolean;
 }
 
 export interface PilihanUji {
@@ -33,6 +36,8 @@ export interface GameState {
   uji: PilihanUji;
   /** Battle yang sedang berjalan (bisa dilanjutkan setelah reload). */
   battle: BattleState | null;
+  /** Petualangan dungeon (Fase 2). null = belum memulai petualangan. */
+  petualangan: Petualangan | null;
   statistik: { menang: number; kalah: number; battle: number; detikMain: number };
 }
 
@@ -48,6 +53,7 @@ export const PENGATURAN_BAWAAN: Pengaturan = {
   kesulitan: 'normal',
   taktikBawaan: 'serang_habis',
   auto: false,
+  dpad: false,
 };
 
 export function stateBaru(waktu: number): GameState {
@@ -69,6 +75,7 @@ export function stateBaru(waktu: number): GameState {
       ],
     },
     battle: null,
+    petualangan: null,
     statistik: { menang: 0, kalah: 0, battle: 0, detikMain: 0 },
   };
 }
@@ -78,6 +85,7 @@ export type Aksi =
   | { tipe: 'pengaturan'; ubah: Partial<Pengaturan> }
   | { tipe: 'uji'; uji: PilihanUji }
   | { tipe: 'battle'; battle: BattleState | null }
+  | { tipe: 'petualangan'; p: Petualangan | null }
   | { tipe: 'hasilBattle'; pemenang: Tim | 'seri' }
   | { tipe: 'waktuMain'; detik: number };
 
@@ -92,6 +100,8 @@ export function reduksi(s: GameState, a: Aksi, waktu: number): GameState {
       return { ...s, diubah: waktu, uji: a.uji };
     case 'battle':
       return { ...s, diubah: waktu, battle: a.battle };
+    case 'petualangan':
+      return { ...s, diubah: waktu, petualangan: a.p };
     case 'hasilBattle':
       return {
         ...s,

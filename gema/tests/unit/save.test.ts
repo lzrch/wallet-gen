@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mulaiEkspedisi, petualanganBaru } from '../../src/core/dungeon/petualangan';
 import { backendMemori, buatSaveManager, buka, bungkus, FORMAT, migrasi } from '../../src/save/saveManager';
 import { buatStore, reduksi, stateBaru } from '../../src/core/state/store';
 import { mulaiBattle } from '../../src/core/battle/engine';
@@ -66,10 +67,28 @@ describe('Save manager', () => {
   it('save versi lama dimigrasi otomatis', () => {
     const lama = { format: FORMAT, versi: 0, waktu: 1, ringkas: '', data: { versi: 0, dibuat: 1, diubah: 1, uji: { pemain: [], musuh: [] }, pengaturan: { kecepatan: 2 } } };
     const { state } = buka(JSON.stringify(lama));
-    expect(state.versi).toBe(1);
+    expect(state.versi).toBe(2);
     expect(state.pengaturan.kecepatan).toBe(2);
     expect(state.pengaturan.kesulitan).toBe('normal');
     expect(state.statistik.menang).toBe(0);
+    expect(state.petualangan).toBeNull();
+  });
+
+  it('save versi 1 (Fase 1) dimigrasi ke versi 2 tanpa kehilangan battle', () => {
+    const v1 = { ...stateBaru(5), versi: 1 } as Record<string, unknown>;
+    delete v1.petualangan;
+    const { state } = buka(JSON.stringify({ format: FORMAT, versi: 1, waktu: 5, ringkas: '', data: v1 }));
+    expect(state.versi).toBe(2);
+    expect(state.petualangan).toBeNull();
+    expect(state.uji).toEqual(stateBaru(5).uji);
+  });
+
+  it('ringkasan slot menunjukkan posisi petualangan', () => {
+    const s = stateBaru(1);
+    s.petualangan = mulaiEkspedisi(k, petualanganBaru(k, 'kancilo', 1), 1, 1).p;
+    const { state, ringkas } = buka(bungkus(s, 1));
+    expect(ringkas).toBe('Layer 1 · Floor 1 · 1 Gema, Lv 5');
+    expect(state.petualangan?.ekspedisi?.lantai.nomor).toBe(1);
   });
 
   it('save dari versi lebih baru ditolak', () => {

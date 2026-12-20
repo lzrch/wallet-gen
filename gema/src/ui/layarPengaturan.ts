@@ -75,6 +75,7 @@ export function layarPengaturan(app: App): Layar {
       pilih(t('ui.set.autoTaktik'), p.taktikBawaan, TAKTIK, (x) => t(`taktik.${x}`), (x) => ubah({ taktikBawaan: x })),
       pilih(t('ui.set.kesulitan'), p.kesulitan, KESULITAN, (x) => t(`kesulitan.${x}`), (x) => ubah({ kesulitan: x })),
       centang(t('ui.set.kurangiEfek'), p.kurangiEfek, (b) => ubah({ kurangiEfek: b })),
+      centang(t('ui.set.dpad'), p.dpad, (b) => ubah({ dpad: b })),
       centang(t('ui.set.fps30'), p.fps30, (b) => ubah({ fps30: b })),
       geser(t('ui.set.volumeMusik'), p.volumeMusik, 0, 1, 0.1, (n) => ubah({ volumeMusik: n }), (n) => `${Math.round(n * 100)}%`),
       geser(t('ui.set.volumeEfek'), p.volumeEfek, 0, 1, 0.1, (n) => ubah({ volumeEfek: n }), (n) => `${Math.round(n * 100)}%`),

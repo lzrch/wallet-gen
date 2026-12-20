@@ -73,3 +73,10 @@ Append-only audit trail of decisions made in autonomous mode.
 **Chosen:** [A] Approve
 **Reason:** Rekomendasi disetujui pemilik (mode otomatis)
 **Category:** minor
+
+## 2026-12-20 · Fase 2 Dungeon: balance Layer 1
+**Decision point:** Layer 1 terlalu sulit untuk starter tunggal (sim: 0–6% tamat)
+**Options considered:** [A] Tim awal 3 Gema|[B] Lantai tutorial aman + regen per langkah + mata air sebelum boss + anti-buntu heal|[C] Turunkan level musuh saja
+**Chosen:** [B] (plus level musuh turun 1)
+**Reason:** Tetap satu starter pilihan sesuai GDD; masalah utamanya duel 1v1 yang ditentukan elemen dan HP yang terkuras. Sim akhir: 93,6% tamat, battle seri 0
+**Category:** major

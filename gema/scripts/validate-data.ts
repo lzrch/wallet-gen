@@ -23,7 +23,8 @@ try {
   }
   console.log(
     `✓ Data valid: ${k.elemen.size} elemen, ${k.resonansi.length} resonansi, ${k.skill.size} skill, ` +
-      `${k.item.size} item, ${k.keluarga.size} keluarga, ${k.wujud.size} wujud, rasa.json OK.`,
+      `${k.item.size} item, ${k.keluarga.size} keluarga, ${k.wujud.size} wujud, ` +
+      `${k.dungeon.lapisan.length} lapisan (${k.dungeon.lapisan.reduce((a, l) => a + l.lantai.length, 0)} lantai), rasa.json OK.`,
   );
 } catch (e) {
   console.error(`✗ ${(e as Error).message}`);

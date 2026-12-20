@@ -14,6 +14,9 @@ export const STATUS = ['terbakar', 'racun', 'kejut', 'lambat'] as const;
 export const STAT_MOD = ['kuat', 'tahan', 'fokus', 'cepat', 'akurasi'] as const;
 export const BENTUK = ['segitiga', 'tetes', 'belah', 'kotak', 'kilat', 'daun', 'bintang', 'sabit'] as const;
 export const ASAL = ['mitos', 'kota', 'alam', 'mesin'] as const;
+export const SELERA = ['makanan', 'mainan', 'lagu'] as const;
+export const JEBAKAN = ['listrik', 'ranjau', 'kabut'] as const;
+export const MODUL = ['meriam', 'pemindai', 'bor'] as const;
 
 const Elemen = v.picklist(ELEMEN);
 const Persen = v.pipe(v.number(), v.minValue(-1), v.maxValue(1));
@@ -90,11 +93,16 @@ export const SkillFileSchema = v.object({ skill: v.array(SkillSchema) });
 
 export const ItemSchema = v.object({
   id: v.pipe(v.string(), v.regex(/^[a-z_]+$/)),
-  jenis: v.picklist(['heal', 'semangat', 'status', 'hidupkan', 'meriam']),
+  /** hadiah & rover hanya dipakai di peta dungeon, tidak muncul di battle. */
+  jenis: v.picklist(['heal', 'semangat', 'status', 'hidupkan', 'meriam', 'hadiah', 'rover']),
   harga: v.pipe(v.number(), v.integer(), v.minValue(0)),
-  target: v.picklist(['teman', 'tim', 'musuh', 'pingsan']),
+  target: v.picklist(['teman', 'tim', 'musuh', 'pingsan', 'peta']),
   elemen: v.optional(Elemen),
   kuasa: v.optional(v.number()),
+  /** Hadiah rekrut: selera yang dipuaskan. */
+  selera: v.optional(v.picklist(SELERA)),
+  /** Item rover: tambahan Daya dalam persen Daya maksimal. */
+  daya: v.optional(Peluang),
   efek: v.array(EfekSchema),
 });
 
@@ -117,7 +125,7 @@ export const WujudSchema = v.object({
   geser: GeserStat,
   skill: v.array(v.object({ id: v.string(), level: v.pipe(v.number(), v.integer(), v.minValue(1)) })),
   khas: v.string(),
-  selera: v.array(v.picklist(['makanan', 'mainan', 'lagu'])),
+  selera: v.array(v.picklist(SELERA)),
   bos: v.optional(
     v.object({
       hpKali: v.pipe(v.number(), v.minValue(1)),
@@ -180,6 +188,9 @@ export const AturanFileSchema = v.object({
     lambatCepat: v.number(),
     garisGiliran: v.number(),
     batasPutaran: v.number(),
+    /** Anti-buntu: mulai putaran ini, heal melemah `senyapTurun` per putaran sampai nol. */
+    senyapPutaran: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    senyapTurun: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
   }),
   ai: v.object({
     acakBiasa: v.number(),
@@ -204,6 +215,77 @@ export const AturanFileSchema = v.object({
 });
 
 export const LangSchema = v.record(v.string(), v.string());
+
+// ---------- Dungeon (Fase 2) ----------
+const Bulat = v.pipe(v.number(), v.integer(), v.minValue(0));
+const Rentang = v.pipe(v.tuple([Bulat, Bulat]), v.check(([a, b]) => a <= b, 'rentang [min, maks] harus min ≤ maks'));
+const UnitPeta = v.object({
+  wujud: v.string(),
+  level: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  hampa: v.optional(v.boolean()),
+  tipe: v.optional(v.picklist(['biasa', 'elite', 'bos'])),
+});
+export const LantaiDataSchema = v.variant('jenis', [
+  v.object({
+    jenis: v.literal('biasa'),
+    ukuran: v.tuple([v.pipe(v.number(), v.integer(), v.minValue(16)), v.pipe(v.number(), v.integer(), v.minValue(12))]),
+    ruang: Rentang,
+    musuh: Rentang,
+    grup: Rentang,
+    level: Rentang,
+    hampa: Peluang,
+    elite: Bulat,
+    peti: Rentang,
+    jebakan: Rentang,
+    retak: Bulat,
+    tutorial: v.optional(v.string()),
+    /** Lantai tutorial: musuh yang elemennya unggul atas tim pemain tidak muncul. */
+    aman: v.optional(v.boolean()),
+  }),
+  v.object({ jenis: v.literal('rehat'), toko: v.array(v.string()) }),
+  v.object({ jenis: v.literal('bos'), tim: v.pipe(v.array(UnitPeta), v.minLength(1), v.maxLength(3)) }),
+]);
+export const LapisanSchema = v.object({
+  id: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  musuh: v.pipe(v.array(v.object({ wujud: v.string(), bobot: v.pipe(v.number(), v.minValue(0)) })), v.minLength(1)),
+  lantai: v.pipe(v.array(LantaiDataSchema), v.minLength(1)),
+});
+const IsiPeti = v.variant('tipe', [
+  v.object({ tipe: v.literal('item'), item: v.string(), jumlah: Rentang, bobot: v.number() }),
+  v.object({ tipe: v.literal('koin'), jumlah: Rentang, bobot: v.number() }),
+  v.object({ tipe: v.literal('telur'), bobot: v.number() }),
+]);
+export const DungeonFileSchema = v.object({
+  awal: v.object({
+    pilihan: v.pipe(v.array(v.string()), v.length(3)),
+    level: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    koin: Bulat,
+    tas: v.record(v.string(), Bulat),
+  }),
+  rover: v.object({
+    dayaMaks: v.pipe(v.number(), v.minValue(1)),
+    biaya: v.object({ pemindai: Bulat, bor: Bulat }),
+    jarakHadiah: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    jarakKejar: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    radiusTerang: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    slotTim: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(6)),
+    /** HP (rasio) yang pulih tiap langkah untuk Gema yang tidak pingsan. */
+    regenLangkah: v.pipe(v.number(), v.minValue(0), v.maxValue(0.1)),
+    modul: v.object({ meriam: Bulat, pemindai: Bulat, bor: Bulat }),
+  }),
+  akrab: v.object({ dasar: v.number(), suka: v.number(), tidakSuka: v.number() }),
+  jebakan: v.object({ listrikHp: Peluang, ranjauDaya: Bulat }),
+  koinPerLevel: v.number(),
+  telurBattle: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  peti: v.pipe(v.array(IsiPeti), v.minLength(1)),
+  lapisan: v.pipe(v.array(LapisanSchema), v.minLength(1)),
+});
+export type DungeonData = v.InferOutput<typeof DungeonFileSchema>;
+export type LapisanData = v.InferOutput<typeof LapisanSchema>;
+export type LantaiData = v.InferOutput<typeof LantaiDataSchema>;
+export type JebakanId = (typeof JEBAKAN)[number];
+export type ModulId = (typeof MODUL)[number];
+export type Selera = (typeof SELERA)[number];
 
 export type ElemenId = (typeof ELEMEN)[number];
 export type Tahap = (typeof TAHAP)[number];

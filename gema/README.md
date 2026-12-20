@@ -2,7 +2,10 @@
 
 RPG monster-tamer 2D orisinal untuk browser HP dan laptop. Phaser 4 + TypeScript + Vite, bisa dipasang sebagai aplikasi (PWA) dan dimainkan offline.
 
-Status: **Fase 0 (fondasi) dan Fase 1 (battle) selesai.** Yang bisa dimainkan sekarang adalah **Battle Test**: pilih tim 3 lawan 3 dari 6 Gema tahap Sprout (plus bos Hollow Cart), lalu bertarung dengan sistem battle lengkap.
+Status: **Fase 0 (fondasi), Fase 1 (battle), dan Fase 2 (dungeon) selesai.** Yang bisa dimainkan sekarang:
+
+- **Petualangan Baru**: pilih Gema pertama, jelajahi **Layer 1: Pasar Kenangan** (10 lantai acak dari seed, Rest Point di lantai 5, boss Hollow Cart di lantai 10), rekrut Gema dengan Gift, kumpulkan peti dan Egg, lalu pulang ke Markas.
+- **Battle Test**: pilih tim 3 lawan 3 dari 6 Gema tahap Sprout (plus boss Hollow Cart).
 
 - Rancangan game: [docs/GDD.md](docs/GDD.md)
 - Keputusan desain dan teknis (serta daftar istilah Inggris): [docs/keputusan.md](docs/keputusan.md)
@@ -53,6 +56,17 @@ Catatan iPhone: Safari bisa menghapus data situs yang tidak dibuka 7 hari jika g
 | Menu | ☰ | M | Start |
 | Percepat animasi | Ketuk arena | Enter | A |
 
+Di dungeon:
+
+| | Sentuh | Keyboard |
+| --- | --- | --- |
+| Jalan | Ketuk petak tujuan (jalan otomatis), atau D-pad (aktifkan di Pengaturan) | Panah / WASD |
+| Turun tangga | Berdiri di tangga, ketuk tangga | Enter |
+| Scan / Drill / Gift / Bag | Tombol aksi | 1 / 2 / 3 / 4 |
+| Tim | Tombol Tim atau ketuk kartu Gema | Tab |
+| Info musuh | Tekan lama musuh di peta | — |
+| Menu (simpan, pengaturan, kembali ke Markas) | ☰ | Esc / M |
+
 ## Perintah
 
 | Perintah | Fungsi |
@@ -64,6 +78,7 @@ Catatan iPhone: Safari bisa menghapus data situs yang tidak dibuka 7 hari jika g
 | `npm run test:e2e` | E2E Playwright: Pixel 7, iPhone 14, desktop |
 | `npm run validate:data` | Validasi semua JSON di `src/data/` |
 | `npm run balance` | Simulasi ribuan battle (`-- --md` untuk tabel Markdown, `-- --n=5000 --seed=1`) |
+| `npm run sim:dungeon` | Simulasi run Layer 1 dari lantai 1 sampai boss per starter (`-- --n=300 --md`) |
 | `npm run icons` | Membuat ulang ikon PWA |
 
 ## Deploy
@@ -81,7 +96,7 @@ Game memakai path relatif, jadi bisa dibuka dari subfolder mana pun.
 
 ```text
 src/
-  core/        logika murni tanpa Phaser/DOM: RNG, konten, stat, mesin battle, AI, store
+  core/        logika murni tanpa Phaser/DOM: RNG, konten, stat, mesin battle, AI, dungeon, store
   data/        konten game (JSON, divalidasi Valibot) dan teks pemain (lang/id.json)
   schemas/     skema Valibot untuk data dan save
   save/        save manager: 3 slot + autosave, ekspor/impor, migrasi versi

@@ -23,15 +23,17 @@ export function layarJudul(app: App): Layar {
   let lepasInstall: (() => void) | null = null;
 
   const tampilkanMenu = () => {
-    const ada = app.store.get().battle !== null;
+    const st = app.store.get();
+    const ada = st.petualangan !== null || st.battle !== null;
     const tombolInstall = h('button', { type: 'button', class: 'kecil', hidden: !bisaInstall(), onclick: () => void mintaInstall() }, t('ui.install'));
     lepasInstall?.();
     lepasInstall = dengarInstall((bisa) => (tombolInstall.hidden = !bisa));
     const menu = h(
       'nav',
       { class: 'menu-utama', 'aria-label': t('ui.menu') },
-      h('button', { type: 'button', class: 'utama', autofocus: true, onclick: () => { suara.main('konfirmasi'); if (ada) nav.battle(); else nav.uji(); } }, ada ? t('ui.lanjutkan') : t('ui.modeUji')),
-      ada ? h('button', { type: 'button', onclick: () => { suara.main('konfirmasi'); nav.uji(); } }, t('ui.modeUji')) : null,
+      ada ? h('button', { type: 'button', class: 'utama', autofocus: true, onclick: () => { suara.main('konfirmasi'); nav.lanjutkan(); } }, t('ui.lanjutkan')) : null,
+      h('button', { type: 'button', class: ada ? '' : 'utama', autofocus: !ada, onclick: () => { suara.main('konfirmasi'); nav.starter(); } }, t('ui.petualanganBaru')),
+      h('button', { type: 'button', onclick: () => { suara.main('konfirmasi'); nav.uji(); } }, t('ui.modeUji')),
       h('button', { type: 'button', onclick: () => { suara.main('konfirmasi'); nav.simpanMuat(); } }, t('ui.simpanMuat')),
       h('button', { type: 'button', onclick: () => { suara.main('konfirmasi'); nav.pengaturan(); } }, t('ui.pengaturan')),
       tombolInstall,

@@ -11,6 +11,7 @@ import { musuhUntukExp, opsiSkill, perintahOtomatis, terapkan } from '../core/ba
 import type { BattleEvent, BattleState, Perintah, Unit } from '../core/battle/types';
 import { aktifTim, cadanganTim, cariUnit, skillData } from '../core/battle/util';
 import { expBattle, expUntukGema, tambahExp } from '../core/gema/stat';
+import { jalankan as jalankanDungeon, selesaikanBattle } from '../core/dungeon/petualangan';
 import { konten } from '../core/konten';
 import { seedBaru } from '../core/rng';
 import { setupDariUji } from '../core/battle/setup';
@@ -743,6 +744,10 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
 
   // ---------------------------------------------------------------- hasil
   function tampilkanHasil() {
+    if (app.store.get().petualangan?.ekspedisi?.battle) {
+      tampilkanHasilDungeon();
+      return;
+    }
     mode = { m: 'hasil' };
     clearTimeout(timerAuto);
     const menang = s.pemenang === 'pemain';
@@ -774,6 +779,62 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
     );
     umumkan(pengumuman, judul, menang ? 'menang' : 'kalah', 2400);
     requestAnimationFrame(() => panelIsi.querySelector<HTMLElement>('.utama')?.focus());
+  }
+
+  /** Hasil battle dungeon: EXP & level tersimpan, koin, tawaran rekrut, telur menetas. */
+  function tampilkanHasilDungeon() {
+    mode = { m: 'hasil' };
+    clearTimeout(timerAuto);
+    const { p, laporan } = selesaikanBattle(k, app.store.get().petualangan!, s);
+    app.store.kirim({ tipe: 'petualangan', p });
+    app.store.kirim({ tipe: 'hasilBattle', pemenang: s.pemenang ?? 'seri' });
+    app.store.kirim({ tipe: 'battle', battle: null });
+    app.autosave(true);
+    const menang = laporan.hasil === 'menang';
+    bunyi(menang ? 'menang' : 'kalah');
+    const judul = t(menang ? (laporan.bos ? 'dungeon.bosKalah' : 'ui.menang') : laporan.hasil === 'kalah' ? 'ui.kalah' : 'ui.seri');
+    const lanjut = h('button', { type: 'button', class: 'utama', autofocus: true, onclick: () => nav.dungeon() }, t('ui.lanjut'));
+    const kotakTawaran = h('div', { class: 'tawaran-battle' });
+    const jawab = (terima: boolean) => {
+      const hasil = jalankanDungeon(k, app.store.get().petualangan!, { t: 'tawaran', terima });
+      app.store.kirim({ tipe: 'petualangan', p: hasil.p });
+      app.autosave(true);
+      suara.main(terima ? 'menang' : 'batal');
+      const g = laporan.tawaran!;
+      const keSarang = terima && !hasil.p.tim.some((x) => x.uid === g.uid);
+      isi(kotakTawaran, h('p', {}, terima ? t(keSarang ? 'dungeon.masukSarang' : 'dungeon.bergabung', { gema: namaGema(g.wujud) }) : t('dungeon.ditolak', { gema: namaGema(g.wujud) })));
+      lanjut.disabled = false;
+      lanjut.focus();
+    };
+    if (laporan.tawaran) {
+      const g = laporan.tawaran;
+      lanjut.disabled = true;
+      isi(
+        kotakTawaran,
+        potret(g.wujud, { ukuran: 48 }),
+        h('div', {}, h('strong', {}, t('dungeon.tawaran', { gema: namaGema(g.wujud) })), h('small', {}, t('dungeon.tawaranPeluang', { n: laporan.peluangRekrut, lv: g.level }))),
+        h('div', { class: 'baris' }, h('button', { type: 'button', class: 'utama', onclick: () => jawab(true) }, t('dungeon.terima')), h('button', { type: 'button', onclick: () => jawab(false) }, t('dungeon.tolakTawaran'))),
+      );
+    } else if (laporan.peluangRekrut > 0) {
+      isi(kotakTawaran, h('p', { class: 'petunjuk' }, t('dungeon.tidakIkut', { n: laporan.peluangRekrut })));
+    }
+    isi(panelKepala, h('h2', { class: `hasil-judul ${menang ? 'menang' : 'kalah'}` }, judul));
+    isi(
+      panelIsi,
+      menang
+        ? h(
+            'ul',
+            { class: 'daftar-exp' },
+            laporan.exp.map((x) => h('li', {}, potret(x.wujud, { ukuran: 32 }), h('span', {}, namaGema(x.wujud)), h('strong', {}, t('ui.exp', { n: x.exp })), x.naik > 0 ? h('em', {}, t('ui.exp.naik', { n: x.level })) : null)),
+          )
+        : h('p', {}, laporan.hasil === 'kalah' ? t('dungeon.kalah.desk') : t('dungeon.seri.desk')),
+      laporan.koin ? h('p', {}, t('dungeon.dapatKoin', { n: laporan.koin })) : null,
+      laporan.menetas.map((m) => h('p', {}, t('dungeon.menetas', { gema: namaGema(m.gema.wujud), n: m.gema.level }), m.ke === 'sarang' ? ` ${t('dungeon.keSarang')}` : '')),
+      kotakTawaran,
+      h('div', { class: 'grid-dasar' }, lanjut),
+    );
+    umumkan(pengumuman, judul, menang ? 'menang' : 'kalah', 2400);
+    requestAnimationFrame(() => panelIsi.querySelector<HTMLElement>('.utama:not([disabled])')?.focus());
   }
 
   function mainLagi() {
@@ -896,7 +957,7 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
 function stateSebelum(s: BattleState): BattleState {
   const salin = structuredClone(s);
   for (const u of salin.units) {
-    u.hp = u.hpMaks;
+    u.hp = s.hpAwal?.[u.id] ?? u.hpMaks;
     u.semangat = 0;
     u.status = [];
     u.mod = [];

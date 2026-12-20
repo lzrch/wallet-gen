@@ -1,5 +1,5 @@
-- Task: battle-feel diimplementasikan (src/ui/battle/rasa.ts, ArenaScene, layarBattle)
-- Current section: selesai; tersisa uji di HP fisik dan cek manual CD-GDD-ALIGN
-- File: design/gdd/battle-feel.md
-- Registry entitas: tidak ditulis (design/registry/entities.yaml belum ada; belum ada GDD lain yang memakai nilai ini)
-- Systems index: tidak diperbarui (design/gdd/systems-index.md belum ada; /map-systems tidak terpasang)
+- Task: Fase 2 (Dungeon) selesai — Layer 1 dari Petualangan Baru sampai boss bisa dimainkan
+- Kode: src/core/dungeon/ (generator, reducer), src/scenes/DungeonScene.ts, src/ui/layarDungeon.ts, layarMarkas.ts, layarStarter.ts
+- Data: src/data/dungeon.json; balance: npm run sim:dungeon (docs/balance.md)
+- Gate: unit test "Gate Fase 2" (bot menamatkan boss ≥ 75% per starter), dilihat gagal dengan boss Lv16
+- Tersisa: uji di HP fisik; Fase 3 (Kota Simpul menggantikan Markas sementara)

@@ -97,6 +97,14 @@ const GameStateSchema = v.looseObject({
   pengaturan: v.looseObject({ kecepatan: v.picklist([1, 2, 4]), kesulitan: v.picklist(['cerita', 'normal', 'tangguh']) }),
   uji: v.looseObject({ pemain: v.array(v.unknown()), musuh: v.array(v.unknown()) }),
   battle: v.nullable(BattleRingkasSchema),
+  petualangan: v.nullable(
+    v.looseObject({
+      tim: v.array(v.looseObject({ uid: v.string(), wujud: v.string(), level: v.number(), hp: v.number() })),
+      tas: v.record(v.string(), v.number()),
+      koin: v.number(),
+      ekspedisi: v.nullable(v.looseObject({ lapisan: v.number(), lantai: v.looseObject({ w: v.number(), h: v.number(), petak: v.array(v.number()) }) })),
+    }),
+  ),
   statistik: v.looseObject({ menang: v.number(), kalah: v.number() }),
 });
 
@@ -114,6 +122,8 @@ export const MIGRASI: Record<number, (d: DataMentah) => DataMentah> = {
     statistik: (d.statistik as object) ?? { menang: 0, kalah: 0, battle: 0, detikMain: 0 },
     battle: d.battle ?? null,
   }),
+  // Versi 2: petualangan dungeon (Fase 2).
+  1: (d) => ({ ...d, versi: 2, petualangan: d.petualangan ?? null, pengaturan: { ...PENGATURAN_BAWAAN, ...((d.pengaturan as object) ?? {}) } }),
 };
 
 export function migrasi(data: DataMentah, dari: number): DataMentah {
@@ -128,6 +138,13 @@ export function migrasi(data: DataMentah, dari: number): DataMentah {
 }
 
 export function ringkasState(s: GameState): string {
+  const p = s.petualangan;
+  if (p) {
+    const pemimpin = p.tim[0];
+    const tim = pemimpin ? ` · ${p.tim.length} Gema, Lv ${Math.max(...p.tim.map((g) => g.level))}` : '';
+    if (p.ekspedisi) return `Layer ${p.ekspedisi.lapisan} · Floor ${p.ekspedisi.lantai.nomor}${tim}`;
+    return `Markas${tim}`;
+  }
   if (s.battle && s.battle.fase !== 'selesai') return `Battle berlangsung · putaran ${s.battle.putaran}`;
   return `Menang ${s.statistik.menang} · Kalah ${s.statistik.kalah}`;
 }

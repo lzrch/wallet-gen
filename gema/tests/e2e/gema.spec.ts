@@ -19,7 +19,7 @@ async function buka(page: Page) {
 }
 
 async function mulaiBattleUji(page: Page) {
-  await page.getByRole('button', { name: 'Mode Uji Battle' }).first().click();
+  await page.getByRole('button', { name: 'Battle Test' }).first().click();
   await page.getByRole('button', { name: 'Mulai Battle' }).click();
   await expect(page.locator('.layar-battle')).toBeVisible();
   await expect(page.locator('button.skill').first()).toBeVisible({ timeout: 30_000 });
@@ -36,7 +36,7 @@ test('layar judul: ketuk untuk mulai, menu utama, PWA manifest, skala piksel bul
   expect(manifest.name).toBe('GEMA: Penjaga Lapisan');
   expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
   await page.locator('.ketuk').click();
-  await expect(page.getByRole('button', { name: 'Mode Uji Battle' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Battle Test' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Simpan & Muat' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pengaturan' })).toBeVisible();
   // Setiap piksel game = bilangan bulat piksel layar fisik.
@@ -142,7 +142,7 @@ test('keyboard saja: Enter, panah, angka skill, Esc', async ({ page, isMobile })
   await expect(page.locator('.ketuk')).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page.locator('.menu-utama')).toBeVisible();
-  await page.keyboard.press('Enter'); // tombol utama = Mode Uji Battle
+  await page.keyboard.press('Enter'); // tombol utama = Battle Test
   await expect(page.locator('.layar-uji')).toBeVisible();
   await page.getByRole('button', { name: 'Mulai Battle' }).focus();
   await page.keyboard.press('Enter');

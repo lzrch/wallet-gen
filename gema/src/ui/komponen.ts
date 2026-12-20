@@ -3,7 +3,7 @@
  * untuk buta warna, selalu ada label), potret Gema, bar HP/Semangat.
  */
 import { konten } from '../core/konten';
-import { namaElemen, namaGema, t } from '../core/teks';
+import { namaElemen, namaGema } from '../core/teks';
 import type { ElemenId } from '../schemas';
 import { urlPotret } from '../grafis/piksel';
 import { h } from './dom';
@@ -85,6 +85,3 @@ export function aturBar(el: HTMLElement, nilai: number, maks: number): void {
 }
 
 /** Label efektivitas penyerang elemen → target. */
-export function teksEfektif(e: 'unggul' | 'netral' | 'kalah'): string {
-  return t(`efektif.${e}`);
-}

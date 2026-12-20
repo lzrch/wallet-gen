@@ -1,16 +1,12 @@
 /**
  * Teks yang dilihat pemain. Semua string ada di src/data/lang/<bahasa>.json,
- * tidak ditulis langsung di kode. Bahasa Inggris nanti cukup menambah en.json.
+ * tidak ditulis langsung di kode. Bahasa lain nanti cukup menambah <kode>.json.
  */
 import id from '../data/lang/id.json';
 
 export type Bahasa = 'id';
 const KAMUS: Record<Bahasa, Record<string, string>> = { id };
-let aktif: Bahasa = 'id';
-
-export function aturBahasa(b: Bahasa): void {
-  aktif = b;
-}
+const aktif: Bahasa = 'id';
 
 export function kamus(): Record<string, string> {
   return KAMUS[aktif];

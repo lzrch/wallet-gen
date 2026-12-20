@@ -3,11 +3,13 @@
  * lalu periksa referensi silang (skill, teks bahasa, simetri elemen, dll.).
  */
 import { bangunKonten, periksaKonten } from '../src/core/konten';
+import * as v from 'valibot';
 import { kamus } from '../src/core/teks';
+import { LangSchema } from '../src/schemas';
 
 try {
   const k = bangunKonten();
-  const masalah = periksaKonten(k, kamus());
+  const masalah = periksaKonten(k, v.parse(LangSchema, kamus()));
   if (masalah.length > 0) {
     console.error(`✗ ${masalah.length} masalah data:`);
     for (const m of masalah) console.error(`  - ${m}`);

@@ -208,7 +208,6 @@ export const LangSchema = v.record(v.string(), v.string());
 export type ElemenId = (typeof ELEMEN)[number];
 export type Tahap = (typeof TAHAP)[number];
 export type Peran = (typeof PERAN)[number];
-export type JenisSkill = (typeof JENIS_SKILL)[number];
 export type StatusId = (typeof STATUS)[number];
 export type StatMod = (typeof STAT_MOD)[number];
 export type ElemenData = v.InferOutput<typeof ElemenSchema>;

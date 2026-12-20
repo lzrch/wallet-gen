@@ -1,0 +1,66 @@
+name: GEMA
+
+on:
+  push:
+    paths: ['gema/**', '.github/workflows/gema.yml']
+  pull_request:
+    paths: ['gema/**', '.github/workflows/gema.yml']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Deploy ke GitHub Pages setelah tes lolos'
+        type: boolean
+        default: true
+
+concurrency:
+  group: gema-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: gema
+
+jobs:
+  tes:
+    name: Data, tipe, unit test, build, E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gema/package-lock.json
+
+      - run: npm ci
+      - run: npm run validate:data
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Pasang Chromium untuk Playwright
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: 'true'
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
+        with:
+          path: gema/dist
+
+  deploy:
+    name: Deploy ke GitHub Pages
+    needs: tes
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

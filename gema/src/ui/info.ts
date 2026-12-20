@@ -39,7 +39,7 @@ export function barisSkill(id: string, biaya?: number): HTMLElement {
     'div',
     { class: 'skill-info' },
     h('div', { class: 'skill-info-kepala' }, labelElemen(sk.elemen, true), h('strong', {}, namaSkill(id)), sk.khas ? h('span', { class: 'lencana' }, t('ui.khas')) : null),
-    h('div', { class: 'skill-info-angka' }, t(`jenis.${sk.jenis}`), sk.kuasa ? ` · ${t('ui.kuasa', { n: sk.kuasa })}` : '', ` · ${biaya ?? sk.sm} SM`),
+    h('div', { class: 'skill-info-angka' }, t(`jenis.${sk.jenis}`), sk.kuasa ? ` · ${t('ui.kuasa', { n: sk.kuasa })}` : '', ` · ${biaya ?? sk.sm} ${t('ui.sp')}`),
     h('p', {}, t(`skill.${id}.desk`)),
   );
 }

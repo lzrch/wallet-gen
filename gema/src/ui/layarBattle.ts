@@ -474,7 +474,7 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
     isi(
       panelKepala,
       potret(u.wujud, { ukuran: 32 }),
-      h('div', { class: 'panel-judul' }, h('strong', {}, t('ui.giliranSiapa', { unit: namaGema(u.wujud) })), h('span', {}, `SM ${u.semangat}/${maks} · HP ${u.hp}/${u.hpMaks}`)),
+      h('div', { class: 'panel-judul' }, h('strong', {}, t('ui.giliranSiapa', { unit: namaGema(u.wujud) })), h('span', {}, `${t('ui.sp')} ${u.semangat}/${maks} · HP ${u.hp}/${u.hpMaks}`)),
       h('button', { type: 'button', class: 'kecil', 'aria-label': t('ui.info'), onclick: () => void infoUnit(app, u) }, 'i'),
     );
   }
@@ -523,7 +523,7 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
       h(
         'div',
         { class: 'grid-dasar' },
-        h('button', { type: 'button', class: 'dasar', onclick: () => pilihSkill(u, seruduk) }, h('strong', {}, namaSkill(seruduk.id)), h('small', {}, `${t('ui.gratis')} · +1 SM`)),
+        h('button', { type: 'button', class: 'dasar', onclick: () => pilihSkill(u, seruduk) }, h('strong', {}, namaSkill(seruduk.id)), h('small', {}, `${t('ui.gratis')} · +1 ${t('ui.sp')}`)),
         h('button', { type: 'button', class: 'dasar', onclick: () => void kirim({ jenis: 'bertahan', pelaku: u.id }) }, h('strong', {}, t('ui.bertahan')), h('small', {}, '−50%')),
         h('button', { type: 'button', class: 'dasar', disabled: !adaCadangan, onclick: () => pilihTukar(u) }, h('strong', {}, t('ui.tukar')), h('small', {}, t('ui.cadangan'))),
         h('button', { type: 'button', class: 'dasar penjaga', disabled: s.perintahPenjagaDipakai, onclick: () => { mode = { m: 'penjaga' }; suara.main('konfirmasi'); gambarPanel(); } }, h('strong', {}, t('ui.perintahPenjaga')), h('small', {}, t('ui.tas'))),

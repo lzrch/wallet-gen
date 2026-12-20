@@ -1335,9 +1335,14 @@ button.skill .lencana {
 .skill-nama {
   flex: 1;
   min-width: 0;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  /* Nama panjang turun ke baris kedua, bukan dipotong. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .skill-bawah {

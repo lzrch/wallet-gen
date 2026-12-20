@@ -1,0 +1,6 @@
+# Konfigurasi skill CCGS (design-system). Lihat .claude/docs/config-resolution.md.
+schema_version: 1
+
+modes:
+  rigor: standard
+  automation: collaborative

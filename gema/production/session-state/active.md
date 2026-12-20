@@ -1,0 +1,3 @@
+- Task: Designing battle-feel GDD
+- Current section: Overview, Detailed Design, Formulas, Edge Cases selesai; berikutnya Dependencies
+- File: design/gdd/battle-feel.md

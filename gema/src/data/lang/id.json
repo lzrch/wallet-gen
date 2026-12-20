@@ -397,7 +397,7 @@
   "ui.f.bersih": "Bersih",
   "ui.f.nyalip": "Menyalip!",
   "ui.f.kebal": "Kebal",
-  "ui.f.perisai": "Perisai +{n}",
+  "ui.f.perisai": "Perisai {n}",
   "ui.f.sm": "+{n} SM",
   "ui.f.lewat": "Lewat giliran",
   "ui.f.naik": "{stat} ↑",

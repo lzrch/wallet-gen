@@ -147,7 +147,8 @@ export type BattleEvent =
       diserapPerisai: number;
       jenis: 'serangan' | 'balas' | 'resonansi' | 'status' | 'pantul' | 'paksa' | 'meriam';
     }
-  | { t: 'kebal'; target: string }
+  /** aktif: true = Selubung dipasang, false = Selubung menahan satu serangan lalu habis. */
+  | { t: 'kebal'; target: string; aktif: boolean }
   | { t: 'heal'; target: string; jumlah: number; hp: number }
   | { t: 'perisai'; target: string; jumlah: number }
   | { t: 'status'; target: string; status: StatusId; aktif: boolean }

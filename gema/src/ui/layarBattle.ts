@@ -288,8 +288,8 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
         return;
       }
       case 'kebal':
-        tulis(t('log.kebal', { target: nama(ev.target) }));
-        apung(ev.target, t('ui.f.kebal'), 'info', ke(ev.target));
+        if (!ev.aktif) tulis(t('log.kebal', { target: nama(ev.target) }));
+        apung(ev.target, t('ui.f.kebal'), ev.aktif ? 'heal' : 'info', ke(ev.target));
         await sc.tunggu(200);
         return;
       case 'heal':
@@ -675,7 +675,7 @@ export function layarBattle(app: App, awal: BattleEvent[] = []): Layar {
       return h('li', {}, potret(u.wujud, { ukuran: 32 }), h('span', {}, namaGema(u.wujud)), h('strong', {}, t('ui.exp', { n: exp })), naik.naik > 0 ? h('em', {}, t('ui.exp.naik', { n: naik.level })) : null);
     });
     const judul = t(menang ? 'ui.menang' : s.pemenang === 'musuh' ? 'ui.kalah' : 'ui.seri');
-    app.store.kirim({ tipe: 'hasilBattle', menang });
+    app.store.kirim({ tipe: 'hasilBattle', pemenang: s.pemenang ?? 'seri' });
     app.store.kirim({ tipe: 'battle', battle: null });
     app.autosave(true);
     isi(panelKepala, h('h2', { class: `hasil-judul ${menang ? 'menang' : 'kalah'}` }, judul));

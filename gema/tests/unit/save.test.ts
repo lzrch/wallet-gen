@@ -16,8 +16,12 @@ describe('Store', () => {
     expect(dipanggil).toBe(1);
   });
   it('hasil battle dicatat di statistik', () => {
-    const s = reduksi(stateBaru(1), { tipe: 'hasilBattle', menang: true }, 2);
+    const s = reduksi(stateBaru(1), { tipe: 'hasilBattle', pemenang: 'pemain' }, 2);
     expect(s.statistik).toMatchObject({ menang: 1, kalah: 0, battle: 1 });
+    const seri = reduksi(s, { tipe: 'hasilBattle', pemenang: 'seri' }, 3);
+    expect(seri.statistik).toMatchObject({ menang: 1, kalah: 0, battle: 2 });
+    const kalah = reduksi(seri, { tipe: 'hasilBattle', pemenang: 'musuh' }, 4);
+    expect(kalah.statistik).toMatchObject({ menang: 1, kalah: 1, battle: 3 });
   });
 });
 

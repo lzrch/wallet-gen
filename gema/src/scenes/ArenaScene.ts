@@ -94,6 +94,7 @@ export class ArenaScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, this.tata, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.tata, this);
+      this.lepasSemua();
       this.aktor.clear();
       this.siapPromise = new Promise((r) => (this.siapSelesai = r));
     });
@@ -234,17 +235,40 @@ export class ArenaScene extends Phaser.Scene {
     return this.lewati ? 0 : ms / this.kecepatan;
   }
 
+  /**
+   * Janji animasi yang belum selesai. killTweensOf() menghancurkan tween tanpa
+   * memanggil onComplete, jadi janji yang menunggu harus dituntaskan manual
+   * (lihat tuntaskan()); kalau tidak, pemutar event akan menunggu selamanya.
+   */
+  private tertunda = new Set<() => void>();
+
+  private janji(mulai: (selesai: () => void) => void): Promise<void> {
+    return new Promise((r) => {
+      const selesai = () => {
+        if (!this.tertunda.delete(selesai)) return;
+        r();
+      };
+      this.tertunda.add(selesai);
+      mulai(selesai);
+    });
+  }
+
   private tween(cfg: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
     if (this.lewati || !this.sys.isActive()) return Promise.resolve();
-    return new Promise((r) => {
-      this.tweens.add({ ...cfg, onComplete: () => r() });
+    return this.janji((selesai) => {
+      this.tweens.add({ ...cfg, onComplete: selesai, onStop: selesai });
     });
   }
 
   private jeda(ms: number): Promise<void> {
     const t = this.d(ms);
     if (t <= 0 || !this.sys.isActive()) return Promise.resolve();
-    return new Promise((r) => this.time.delayedCall(t, () => r()));
+    return this.janji((selesai) => this.time.delayedCall(t, selesai));
+  }
+
+  /** Selesaikan semua janji animasi yang masih menunggu. */
+  private lepasSemua(): void {
+    for (const selesai of [...this.tertunda]) selesai();
   }
 
   private cari(id: string | null): Aktor | undefined {
@@ -423,5 +447,6 @@ export class ArenaScene extends Phaser.Scene {
       this.tempatkan(a, false);
       a.img.setAlpha(a.data.pingsan || a.data.slot < 0 ? 0 : 1);
     }
+    this.lepasSemua();
   }
 }

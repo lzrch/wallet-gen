@@ -328,6 +328,13 @@ function mulaiGiliran(c: Ctx, u: Unit, e: EntriGiliran): boolean {
   u.bertahan = 0;
   u.mod = u.mod.filter((m) => m.sisa > 0);
 
+  // Gema yang Pecah atau Kejut kehilangan aksi Gelombang-nya; hukuman giliran
+  // normalnya tetap berlaku di giliran normal berikutnya.
+  if (e.gelombang && (u.pecah?.lewati || u.status.some((st) => st.id === 'kejut'))) {
+    c.ev.push({ t: 'lewatGiliran', unit: u.id, sebab: u.pecah?.lewati ? 'pecah' : 'kejut' });
+    return false;
+  }
+
   if (!e.gelombang) {
     u.giliranKe += 1;
     tambahSemangat(c, u, b.semangatRegen);
@@ -462,7 +469,8 @@ function pakaiSkill(c: Ctx, u: Unit, sk: SkillData, targetId: string | undefined
     const t = targets[0]!;
     if (!t.pingsan) {
       batalkanPersiapan(c, t);
-      if (terapkanNyalip(c.s, u, t)) c.ev.push({ t: 'nyalip', unit: u.id, target: t.id });
+      // Pelaku yang tumbang oleh Balas tidak menyalip (tidak meminjam giliran).
+      if (!u.pingsan && terapkanNyalip(c.s, u, t)) c.ev.push({ t: 'nyalip', unit: u.id, target: t.id });
     }
   }
 }
@@ -502,6 +510,8 @@ function serangBanyak(c: Ctx, p: Penyerang, sk: { id: string; kuasa: number | nu
       for (const ef of sk.efek) if (efekKe(ef) === 'target') terapkanEfek(c, ef, p.unit, t, p.unit);
     }
     if (p.unit && !p.unit.pingsan && r.damage > 0) pemicuBalas(c, t, p.unit, r.damage);
+    // Penyerang tumbang oleh Balas: sisa target tidak ikut terkena.
+    if (p.unit?.pingsan) break;
   }
   if (p.unit && !p.unit.pingsan) {
     for (const ef of sk.efek) if (efekKe(ef) === 'diri') terapkanEfek(c, ef, p.unit, p.unit, p.unit);
@@ -579,7 +589,7 @@ function serangan(
 
   if (t.kebal) {
     t.kebal = false;
-    c.ev.push({ t: 'kebal', target: t.id });
+    c.ev.push({ t: 'kebal', target: t.id, aktif: false });
     jumlah = 0;
   }
   if (jumlah > 0) lukai(c, t, jumlah, p.unit?.id ?? null, o.elemen, efektivitas, o.jenis, o.abaikanPerisai);
@@ -624,7 +634,13 @@ function pingsankan(c: Ctx, t: Unit): void {
   t.mod = [];
   t.perisai = 0;
   t.pecah = null;
+  t.kebal = false;
+  t.bertahan = 0;
+  t.utangGiliran = false;
+  t.mundurBerikut = 0;
+  t.retakan = t.retakanAwal ? [...t.retakanAwal] : null;
   c.s.antrian = c.s.antrian.filter((e) => e.unit !== t.id);
+  c.s.nyalip = c.s.nyalip.filter((n) => n.unit !== t.id);
   c.ev.push({ t: 'pingsan', unit: t.id });
 }
 
@@ -732,7 +748,7 @@ function terapkanEfek(c: Ctx, ef: Efek, pelaku: Unit | null, target: Unit, diri:
     }
     case 'kebal':
       target.kebal = true;
-      c.ev.push({ t: 'kebal', target: target.id });
+      c.ev.push({ t: 'kebal', target: target.id, aktif: true });
       break;
     case 'semangat':
       tambahSemangat(c, target, ef.jumlah);
@@ -790,7 +806,7 @@ function terapkanEfek(c: Ctx, ef: Efek, pelaku: Unit | null, target: Unit, diri:
 function beriStatus(c: Ctx, t: Unit, id: StatusId): void {
   const durasi = id === 'kejut' ? 1 : c.k.aturan.battle.durasiDefault;
   // Kena di gilirannya sendiri: tambah 1 supaya tetap berlaku penuh.
-  const bonus = c.s.giliran?.unit === t.id && id !== 'kejut' ? 1 : 0;
+  const bonus = c.s.giliran?.unit === t.id && !c.s.giliran.gelombang && id !== 'kejut' ? 1 : 0;
   const ada = t.status.find((s) => s.id === id);
   if (ada) ada.sisa = Math.max(ada.sisa, durasi + bonus);
   else t.status.push({ id, sisa: durasi + bonus });
@@ -798,7 +814,7 @@ function beriStatus(c: Ctx, t: Unit, id: StatusId): void {
 }
 
 function beriMod(c: Ctx, t: Unit, stat: Unit['mod'][number]['stat'], nilai: number, durasi: number, sumber: string): void {
-  const bonus = durasi > 0 && c.s.giliran?.unit === t.id ? 1 : 0;
+  const bonus = durasi > 0 && c.s.giliran?.unit === t.id && !c.s.giliran.gelombang ? 1 : 0;
   const ada = t.mod.find((m) => m.sumber === sumber && m.stat === stat);
   if (ada) {
     ada.sisa = Math.max(ada.sisa, durasi + bonus);

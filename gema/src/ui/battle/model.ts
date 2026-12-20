@@ -99,12 +99,12 @@ export function terapkanEvent(m: ModelTampil, ev: BattleEvent): string[] {
     }
     case 'perisai': {
       const x = u(ev.target);
-      if (x) x.perisai += ev.jumlah;
+      if (x) x.perisai = ev.jumlah; // event membawa nilai perisai baru, bukan tambahan
       return x ? [x.id] : [];
     }
     case 'kebal': {
       const x = u(ev.target);
-      if (x) x.kebal = false;
+      if (x) x.kebal = ev.aktif;
       return x ? [x.id] : [];
     }
     case 'status': {

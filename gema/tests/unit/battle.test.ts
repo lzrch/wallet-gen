@@ -459,3 +459,62 @@ describe('Simulasi penuh', () => {
     expect(mainkanSampaiSelesai(s).state.fase).toBe('selesai');
   });
 });
+
+describe('Regresi hasil code review', () => {
+  it('penyerang yang tumbang oleh Balas tidak lanjut mengenai target lain', () => {
+    let s = battle([{ wujud: 'kunangi', level: 10, skill: ['puting_beliung'] }, 'pausi'], ['kancilo', 'pausi']).state;
+    s = setStat(s, 'm0', { kuda: { skill: 'duri_semak', reduksi: 0 }, hp: 999, hpMaks: 999 });
+    s = setStat(s, 'm1', { hp: 999, hpMaks: 999 });
+    s = paksaGiliran(setStat(s, 'p0', { semangat: 10, hp: 1 }), 'p0');
+    const r = jalan(s, { jenis: 'skill', pelaku: 'p0', skill: 'puting_beliung' });
+    expect(unit(r.state, 'p0').pingsan).toBe(true);
+    const keM1 = ada(r.events, 'damage').filter((e) => e.target === 'm1' && e.sumber === 'p0');
+    expect(keM1).toHaveLength(0);
+  });
+
+  it('Sela dari pelaku yang tumbang oleh Balas tidak menyalip; data giliran lama dibersihkan', () => {
+    let s = battle(['lampito', 'kancilo'], ['kancilo', 'pausi']).state;
+    s = setStat(s, 'm0', { kuda: { skill: 'duri_semak', reduksi: 0 }, hp: 999, hpMaks: 999 });
+    s = paksaGiliran(setStat(s, 'p1', { semangat: 10, hp: 1, mundurBerikut: 2, kebal: false }), 'p1');
+    const r = jalan(s, { jenis: 'skill', pelaku: 'p1', skill: 'tunas_kilat', target: 'm0' });
+    const p1 = unit(r.state, 'p1');
+    expect(p1.pingsan).toBe(true);
+    expect(ada(r.events, 'nyalip')).toHaveLength(0);
+    expect(p1.utangGiliran).toBe(false);
+    expect(p1.mundurBerikut).toBe(0);
+    expect(r.state.nyalip.some((n) => n.unit === 'p1')).toBe(false);
+  });
+
+  it('Gema yang Pecah kehilangan aksi Gelombang, hukumannya tetap untuk giliran normal', () => {
+    let s = battle(['lampito', 'kancilo'], ['bemoni', 'pausi']).state;
+    s = paksaGiliran(s, 'p1');
+    s = setStat(s, 'p0', { pecah: { lewati: true, habisAkhirPutaran: false } });
+    s.antrian = [{ unit: 'p0', gelombang: true }, ...s.antrian.filter((e) => e.unit !== 'p0')];
+    const r = jalan(s, { jenis: 'bertahan', pelaku: 'p1' });
+    expect(ada(r.events, 'giliran')[0]).toEqual({ t: 'giliran', unit: 'p0', gelombang: true });
+    expect(ada(r.events, 'lewatGiliran')[0]).toEqual({ t: 'lewatGiliran', unit: 'p0', sebab: 'pecah' });
+    // Belum dipakai habis: giliran normal berikutnya tetap hilang.
+    const p0 = unit(r.state, 'p0');
+    expect(p0.pecah?.lewati || ada(r.events, 'lewatGiliran').filter((e) => e.unit === 'p0').length >= 2).toBe(true);
+  });
+
+  it('buff ke diri sendiri saat aksi Gelombang tidak mendapat bonus durasi', () => {
+    let s = battle(['kancilo', 'pausi'], ['lampito', 'bemoni']).state;
+    s = paksaGiliran(setStat(s, 'p0', { semangat: 10 }), 'p0');
+    s.giliran = { unit: 'p0', gelombang: true };
+    const r = jalan(s, { jenis: 'skill', pelaku: 'p0', skill: 'langkah_kancil', target: 'm1' });
+    const m = unit(r.state, 'p0').mod.find((x) => x.stat === 'cepat' && x.sumber.startsWith('p0'));
+    expect(m?.sisa).toBe(2);
+  });
+
+  it('event Selubung membedakan dipasang (aktif) dan terpakai', () => {
+    let s = battle(['kafano', 'kancilo'], ['bemoni']).state;
+    s = paksaGiliran(setStat(s, 'p0', { semangat: 10 }), 'p0');
+    const r = jalan(s, { jenis: 'skill', pelaku: 'p0', skill: 'selubung_malam', target: 'p1' });
+    expect(ada(r.events, 'kebal')[0]).toEqual({ t: 'kebal', target: 'p1', aktif: true });
+    let s2 = battle(['lampito'], ['bemoni']).state;
+    s2 = paksaGiliran(setStat(s2, 'm0', { kebal: true }), 'p0');
+    const r2 = jalan(s2, { jenis: 'skill', pelaku: 'p0', skill: 'seruduk', target: 'm0' });
+    expect(ada(r2.events, 'kebal')[0]).toEqual({ t: 'kebal', target: 'm0', aktif: false });
+  });
+});

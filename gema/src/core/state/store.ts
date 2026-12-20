@@ -2,7 +2,7 @@
  * Satu sumber kebenaran: seluruh state game ada di satu store.
  * Menyimpan game = menyimpan isi store. Logika murni, tanpa DOM.
  */
-import type { BattleState, Kesulitan, SetupUnit, Taktik } from '../battle/types';
+import type { BattleState, Kesulitan, SetupUnit, Taktik, Tim } from '../battle/types';
 
 export const VERSI_STATE = 1;
 
@@ -78,7 +78,7 @@ export type Aksi =
   | { tipe: 'pengaturan'; ubah: Partial<Pengaturan> }
   | { tipe: 'uji'; uji: PilihanUji }
   | { tipe: 'battle'; battle: BattleState | null }
-  | { tipe: 'hasilBattle'; menang: boolean }
+  | { tipe: 'hasilBattle'; pemenang: Tim | 'seri' }
   | { tipe: 'waktuMain'; detik: number };
 
 /** Reducer murni untuk store game. */
@@ -99,8 +99,9 @@ export function reduksi(s: GameState, a: Aksi, waktu: number): GameState {
         statistik: {
           ...s.statistik,
           battle: s.statistik.battle + 1,
-          menang: s.statistik.menang + (a.menang ? 1 : 0),
-          kalah: s.statistik.kalah + (a.menang ? 0 : 1),
+          // Seri tidak dihitung menang maupun kalah (seri = battle − menang − kalah).
+          menang: s.statistik.menang + (a.pemenang === 'pemain' ? 1 : 0),
+          kalah: s.statistik.kalah + (a.pemenang === 'musuh' ? 1 : 0),
         },
       };
     case 'waktuMain':
